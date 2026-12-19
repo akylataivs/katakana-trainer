@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>WP10 × 賽馬娘 日語互動學習 V3.4</title>
+  <title>WP10 × 賽馬娘 × 旅遊日語 V3.5</title>
   <style>
     :root {
       --bg:#0f172a; --card:#1e293b; --card2:#273549; --border:#334155;
@@ -223,7 +223,15 @@
     }
         .en-hl { color:#7dd3fc; font-weight:800; }
     .year-badge { display:inline-block; background:rgba(236,72,153,0.2); border:1px solid #f472b6; color:#fbcfe8; font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; margin-left:6px; vertical-align:middle; }
-    .bank-bar { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:7px; }
+        .bank-bar { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-bottom:7px; }
+    .bank-btn.prac-active { border-color:#34d399; color:#a7f3d0; background:rgba(16,185,129,0.22); }
+    .uma-visual { display:flex; align-items:center; justify-content:center; margin:6px auto 4px; }
+    .uma-photo { max-width:168px; max-height:168px; border-radius:14px; border:2px solid #f472b6; object-fit:cover; box-shadow:0 6px 18px rgba(0,0,0,0.45); background:var(--bg); }
+    .uma-silk-card { width:100%; max-width:290px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.16); box-shadow:0 4px 14px rgba(0,0,0,0.35); }
+    .warn-pill { display:inline-block; background:rgba(245,158,11,0.22); border:1px solid var(--warn); color:#fde68a; font-size:11px; font-weight:800; padding:0 5px; border-radius:6px; margin-right:3px; }
+    .search-inp { width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; }
+    .price-big { font-size:28px; font-weight:900; color:#fde68a; letter-spacing:1px; margin:6px 0; }
+
     .bank-btn { padding:7px 4px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--muted); font-size:12px; font-weight:700; cursor:pointer; }
     .bank-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.16); }
     .bank-btn.uma-active { border-color:#f472b6; color:#fbcfe8; background:rgba(236,72,153,0.22); }
@@ -247,7 +255,7 @@
   <!-- 五大核心分頁 -->
   <div class="tabs">
     <button class="tab active" data-tab="quiz">聽音選字</button>
-    <button class="tab" data-tab="wp">WP實戰</button>
+    <button class="tab" data-tab="wp">實戰詞庫</button>
     <button class="tab" data-tab="speech">口說辨識</button>
     <button class="tab" data-tab="fix">修正<span class="tab-dot hidden" id="fixDot">0</span></button>
     <button class="tab" data-tab="chart">音表連播</button>
@@ -343,8 +351,9 @@
   <div class="stage hidden" id="viewWp">
     <div class="panel" style="padding:7px 9px;">
       <div class="bank-bar" id="wpBankBar">
-        <button class="bank-btn active" data-bank="wp">🐎 WP10 實戰詞庫</button>
-        <button class="bank-btn" data-bank="uma">🎀 賽馬娘 Pretty Derby</button>
+        <button class="bank-btn active" data-bank="wp">🐎 WP10</button>
+        <button class="bank-btn" data-bank="uma">🎀 賽馬娘</button>
+        <button class="bank-btn" data-bank="prac">✈️ 實用日語</button>
       </div>
       <div class="chip-row" id="wpDirChips">
         <button class="btn-sm active" data-wpdir="jp2en">日文➔英/中</button>
@@ -352,9 +361,17 @@
         <button class="btn-sm" data-wpdir="card">字卡自讀</button>
         <button class="btn-sm" id="btnWpOrder" title="切換隨機或依序顯示">🔀 隨機</button>
         <button class="btn-sm hidden" id="btnWpSeqReset" title="依序從第1筆重來">↺</button>
-        <button class="btn-sm" id="btnWpFilterToggle" style="margin-left:auto;">篩選 ▾</button>
+        <button class="btn-sm warn hidden" id="btnPriceDrill" title="日本購物金額聽力特訓">💴 金額聽力</button>
+        <button class="btn-sm" id="btnWpFilterToggle" style="margin-left:auto;">篩選/搜尋 ▾</button>
       </div>
       <div id="wpFilterBody" class="hidden">
+        <div class="ctrl-sec">
+          <span class="ctrl-lbl">🔍 口袋速查（支援日文／英文／中文關鍵字，出國看病點餐即查即唸）</span>
+          <div style="display:flex; gap:5px;">
+            <input type="text" class="search-inp" id="inpWpSearch" placeholder="例：胃藥、免税、ネヴァー、テイオー...">
+            <button class="btn-sm" id="btnWpSearchClear">清除</button>
+          </div>
+        </div>
         <div class="ctrl-sec">
           <span class="ctrl-lbl">文字型態</span>
           <div class="chip-row" id="wpScriptChips"></div>
@@ -381,6 +398,7 @@
         <span id="wpMeta">WP 實戰</span>
         <button class="btn-sm warn" id="btnWpSeg">🔪 拆字</button>
       </div>
+      <div class="uma-visual hidden" id="wpVisualBox"></div>
       <div class="big-kana" id="wpPrompt">---</div>
       <div class="hint-line" id="wpHint"></div>
       <div id="wpCardControls" class="hidden">
@@ -391,6 +409,7 @@
         </div>
         <div class="chip-row" style="justify-content:center; margin-top:8px;">
           <button class="btn-sm active" id="btnWpCardReveal">👁 顯示完整意義與註記</button>
+          <button class="btn-sm purple" id="btnCardAudioLoop">🎧 雙速輪播</button>
           <button class="btn-sm ok" id="btnWpCardKnow">⚡ 秒認</button>
           <button class="btn-sm warn" id="btnWpCardFix">❌ 記進修正</button>
         </div>
@@ -415,9 +434,10 @@
       <div class="auto-bar-wrap"><div class="auto-bar" id="speechAutoBar"></div></div>
       <div class="meta-row">
         <div class="chip-row" id="spSrcChips">
-          <button class="btn-sm active" data-spsrc="wp">🐎 WP詞庫</button>
-          <button class="btn-sm" data-spsrc="uma">🎀 賽馬娘</button>
-          <button class="btn-sm" data-spsrc="kana">假名(1-5字)</button>
+          <button class="btn-sm active" data-spsrc="wp">🐎 WP</button>
+          <button class="btn-sm" data-spsrc="uma">🎀 馬娘</button>
+          <button class="btn-sm" data-spsrc="prac">✈️ 實用</button>
+          <button class="btn-sm" data-spsrc="kana">假名</button>
           <button class="btn-sm" id="btnSpOrder">🔀 隨機</button>
         </div>
         <button class="btn-sm warn" id="btnSpSeg">🔪 拆字</button>
@@ -429,6 +449,7 @@
         <label class="chk-item"><input type="checkbox" id="chkVoiceAutoNext" checked> ⚡ 唸對極速切題</label>
       </div>
 
+      <div class="uma-visual hidden" id="spVisualBox"></div>
       <div class="big-kana" id="speechKana">---</div>
       <div class="sub-line" id="speechMeaning"></div>
       <div class="hint-line" id="speechHint"></div>
@@ -525,16 +546,43 @@
       <button class="btn-sm" id="btnCloseModal">✕</button>
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.5;">
-      貼上你的 Apps Script 部署網址（結尾 <code>/exec</code>）。V3.4 會從 Google Sheets 的 7 張參數表載入 91 假名、313 筆 WP 實戰詞庫、獨立 07_賽馬娘詞庫（含真實賽馬出生年與事蹟）、語音白名單與系統參數，並自動快取在手機本機。
+      貼上你的 Apps Script 部署網址（結尾 <code>/exec</code>）。V3.5 會從 Google Sheets 的 8 張參數表載入 91 假名、WP10 實戰詞庫、獨立 07_賽馬娘詞庫（含代表色／圖片與出生年）、獨立 08_實用日語詞庫（旅遊動線・藥妝・餐廳・電玩）、白名單與系統參數，並快取於本機。
     </div>
     <input type="url" id="inpApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <div style="display:flex; gap:8px;">
-      <button class="btn-sm active" id="btnSaveApi" style="flex:1; padding:10px;">儲存並重新同步 7 張參數表</button>
+      <button class="btn-sm active" id="btnSaveApi" style="flex:1; padding:10px;">儲存並重新同步 8 張參數表</button>
       <button class="btn-sm" id="btnTestSoundModal" style="padding:10px;">🔊 試聽</button>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn-sm warn" id="btnClearFix" style="flex:1;">清空待修正清單</button>
       <button class="btn-sm" id="btnResetDaily" style="flex:1;">重置今日進度</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 日本購物「金額報價聽力機」Modal -->
+<div class="modal-bg hidden" id="priceModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>💴 日本購物金額報價聽力機</strong>
+      <button class="btn-sm" id="btnClosePrice">✕</button>
+    </div>
+    <div class="chip-row" id="priceTierChips">
+      <button class="btn-sm active" data-tier="100">超商百元</button>
+      <button class="btn-sm" data-tier="1000">餐飲千元</button>
+      <button class="btn-sm" data-tier="10000">免稅萬元</button>
+    </div>
+    <div style="text-align:center; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px;">
+      <button class="audio-circle" id="btnPricePlay" style="width:58px; height:58px; margin:2px auto 6px;">🔊</button>
+      <div class="price-big" id="priceDisplay">聽聽店員報多少錢？</div>
+      <div style="font-size:12px; color:var(--accent); min-height:18px;" id="priceKanaHint">點擊喇叭重聽結帳金額</div>
+    </div>
+    <div class="options-grid" id="priceOptions"></div>
+    <div class="feedback" id="priceFeedback"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-sm" id="btnPriceReplay" style="flex:1; padding:9px;">🔊 重聽一次</button>
+      <button class="btn-sm active" id="btnPriceNext" style="flex:1; padding:9px;">下一筆金額 ▶</button>
     </div>
   </div>
 </div>
@@ -571,11 +619,20 @@ const FALLBACK_WP = [
 
 
 const FALLBACK_UMA = [
-  {category:'三冠傳奇',scriptType:'純片假名',jp:'シンボリルドルフ',seg:'シンボリ ／ ルドルフ',reading:'しんぼりるどるふ',romaji:'shinbori-rudorufu',meaning:'Symboli Rudolf / 魯道夫象徵',birthYear:'1981',note:'「皇帝」；史上首匹無敗日本三冠馬（1984），生涯G1 7勝。',ttsText:'シンボリルドルフ'},
-  {category:'動畫主角群',scriptType:'純片假名',jp:'トウカイテイオー',seg:'トウカイ ／ テイオー',reading:'とうかいていおー',romaji:'tokai-teio',meaning:'Tokai Teio / 東海帝王',birthYear:'1988',note:'皇帝之子；1991無敗二冠，三度骨折休養364天後於1993有馬紀念奇蹟奪冠。',ttsText:'トウカイテイオー'},
-  {category:'黃金世代',scriptType:'純片假名',jp:'スペシャルウィーク',seg:'スペシャル ／ ウィーク',reading:'すぺしゃるうぃーく',romaji:'supesharu-wiku',meaning:'Special Week / 特別週',birthYear:'1995',note:'日本總大將；1998日本打吡、1999天皇賞春秋連霸＆日本盃（G1 4勝）。',ttsText:'スペシャルウィーク'},
-  {category:'人氣個性派',scriptType:'純片假名',jp:'ゴールドシップ',seg:'ゴールド ／ シップ',reading:'ごーるどしっぷ',romaji:'gorudo-shippu',meaning:'Gold Ship / 黃金船',birthYear:'2009',note:'個性派蘆毛大馬；皐月賞、菊花賞、有馬紀念、寶塚連霸、天皇賞春（G1 6勝）。',ttsText:'ゴールドシップ'},
-  {category:'女王與牝馬',scriptType:'純片假名',jp:'アーモンドアイ',seg:'アーモンド ／ アイ',reading:'あーもんどあい',romaji:'amondo-ai',meaning:'Almond Eye / 杏目',birthYear:'2015',note:'日本草地G1史上最多9勝女王；2018牝馬三冠、日本盃破世界紀錄。',ttsText:'アーモンドアイ'}
+  {category:'三冠傳奇',scriptType:'純片假名',jp:'シンボリルドルフ',seg:'シンボリ ／ ルドルフ',reading:'しんぼりるどるふ',romaji:'shinbori-rudorufu',meaning:'Symboli Rudolf / 魯道夫象徵',birthYear:'1981',colors:'#065f46,#dc2626',imageUrl:'',note:'「皇帝」；史上首匹無敗日本三冠馬（1984），生涯G1 7勝。',ttsText:'シンボリルドルフ'},
+  {category:'動畫主角群',scriptType:'純片假名',jp:'トウカイテイオー',seg:'トウカイ ／ テイオー',reading:'とうかいていおー',romaji:'tokai-teio',meaning:'Tokai Teio / 東海帝王',birthYear:'1988',colors:'#1d4ed8,#f8fafc',imageUrl:'',note:'皇帝之子；1991無敗二冠，三度骨折休養364天後於1993有馬紀念奇蹟奪冠。',ttsText:'トウカイテイオー'},
+  {category:'黃金世代',scriptType:'純片假名',jp:'スペシャルウィーク',seg:'スペシャル ／ ウィーク',reading:'すぺしゃるうぃーく',romaji:'supesharu-wiku',meaning:'Special Week / 特別週',birthYear:'1995',colors:'#9333ea,#f8fafc',imageUrl:'',note:'日本總大將；1998日本打吡、1999天皇賞春秋連霸＆日本盃（G1 4勝）。',ttsText:'スペシャルウィーク'},
+  {category:'人氣個性派',scriptType:'純片假名',jp:'ゴールドシップ',seg:'ゴールド ／ シップ',reading:'ごーるどしっぷ',romaji:'gorudo-shippu',meaning:'Gold Ship / 黃金船',birthYear:'2009',colors:'#dc2626,#facc15',imageUrl:'',note:'個性派蘆毛大馬；皐月賞、菊花賞、有馬紀念、寶塚連霸、天皇賞春（G1 6勝）。',ttsText:'ゴールドシップ'},
+  {category:'女王與牝馬',scriptType:'純片假名',jp:'アーモンドアイ',seg:'アーモンド ／ アイ',reading:'あーもんどあい',romaji:'amondo-ai',meaning:'Almond Eye / 杏目',birthYear:'2015',colors:'#0284c7,#ef4444',imageUrl:'',note:'日本草地G1史上最多9勝女王；2018牝馬三冠、日本盃破世界紀錄。',ttsText:'アーモンドアイ'}
+];
+
+
+const FALLBACK_PRACTICAL = [
+  {category:'鐵道與交通動線',scriptType:'漢字',jp:'改札口',seg:'改札口',reading:'かいさつぐち',romaji:'kaisatsuguchi',meaning:'剪票口／驗票閘門（Ticket Gate）',note:'出站前看指標找「改札口」',ttsText:'かいさつぐち'},
+  {category:'鐵道與交通動線',scriptType:'漢字',jp:'精算機',seg:'精算機',reading:'せいさんき',romaji:'seisanki',meaning:'車資補票機（Fare Adjustment Machine）',note:'【防誤解】不是計算機！餘額不足補差額用',ttsText:'せいさんき'},
+  {category:'餐廳禮儀與點餐',scriptType:'對話短句',jp:'お会計をお願いします',seg:'お会計を ／ お願いします',reading:'おかいけいをおねがいします',romaji:'okaikei-o-onegaishimasu',meaning:'麻煩結帳（Check, please）',note:'吃完準備買單時對店員說',ttsText:'おかいけいをおねがいします'},
+  {category:'藥妝店與常見症狀',scriptType:'對話短句',jp:'眠くならない薬はありますか',seg:'眠くならない ／ 薬は ／ ありますか',reading:'ねむくならないくすりはありますか',romaji:'nemukunaranai-kusuri-wa-arimasuka',meaning:'請問有不會想睡覺的藥嗎？（Non-drowsy medicine?）',note:'旅遊白天還要走行程超救命！',ttsText:'ねむくならないくすりはありますか'},
+  {category:'溫泉泡湯動線',scriptType:'漢字',jp:'貸切風呂',seg:'貸切 ／ 風呂',reading:'かしきりぶろ',romaji:'kashikiri-buro',meaning:'私人包場湯屋（Private Bath）',note:'家庭或情侶獨享，常需預約',ttsText:'かしきりぶろ'}
 ];
 
 const DEFAULT_CFG = {
@@ -592,7 +649,9 @@ const DEFAULT_CFG = {
   DAILY_GOAL: '50',
   FIX_STREAK_TO_CLEAR: '2',
   DDA_FAST_MS: '1300',
-  DDA_SLOW_MS: '2800'
+  DDA_SLOW_MS: '2800',
+  CARD_LOOP_PAUSE_MS: '1500',
+  FLOW_AUTO_SEQ_CATS: '鐵道與交通動線,飯店住宿動線,餐廳禮儀與點餐,數字與購物結帳,藥妝店與常見症狀,溫泉泡湯動線,神社寺廟參拜動線,日本城市與四季賞景,數字與購物'
 };
 
 // ==================== 2. 系統全域狀態 ====================
@@ -605,8 +664,17 @@ const state = {
   wpByJp: {},
   umaList: FALLBACK_UMA.slice(),
   umaByJp: {},
+  practicalList: FALLBACK_PRACTICAL.slice(),
+  pracByJp: {},
   activeBank: 'wp',
   umaCategories: [],
+  pracCategories: [],
+  wpSearch: '',
+  cardLooping: false,
+  cardLoopToken: 0,
+  priceTier: 1000,
+  priceCurrent: null,
+  priceAnswered: false,
   statsMap: JSON.parse(localStorage.getItem('kk_stats_v3') || '{}'),
   whitelistMap: {},
   config: Object.assign({}, DEFAULT_CFG),
@@ -720,10 +788,13 @@ function rebuildMaps() {
   state.wpList.forEach(w => state.wpByJp[w.jp] = w);
   state.umaByJp = {};
   state.umaList.forEach(u => state.umaByJp[u.jp] = u);
+  state.pracByJp = {};
+  state.practicalList.forEach(p => state.pracByJp[p.jp] = p);
 }
 function lookupWordByJp(jp, preferBank) {
-  if (preferBank === 'uma') return state.umaByJp[jp] || state.wpByJp[jp] || null;
-  return state.wpByJp[jp] || state.umaByJp[jp] || null;
+  if (preferBank === 'uma') return state.umaByJp[jp] || state.wpByJp[jp] || state.pracByJp[jp] || null;
+  if (preferBank === 'prac') return state.pracByJp[jp] || state.wpByJp[jp] || state.umaByJp[jp] || null;
+  return state.wpByJp[jp] || state.pracByJp[jp] || state.umaByJp[jp] || null;
 }
 
 function loadCachedSheetData() {
@@ -733,6 +804,7 @@ function loadCachedSheetData() {
     if (Array.isArray(c.kanaList) && c.kanaList.length) state.kanaList = c.kanaList;
     if (Array.isArray(c.wpList) && c.wpList.length) state.wpList = c.wpList;
     if (Array.isArray(c.umaList) && c.umaList.length) state.umaList = c.umaList;
+    if (Array.isArray(c.practicalList) && c.practicalList.length) state.practicalList = c.practicalList;
     if (c.whitelistMap) state.whitelistMap = c.whitelistMap;
     if (c.config) state.config = Object.assign({}, DEFAULT_CFG, c.config);
     if (c.bestScores) state.bestScores = c.bestScores;
@@ -759,6 +831,7 @@ function loadPrefs() {
     if (Array.isArray(p.wpCategories)) state.wpCategories = p.wpCategories;
     if (p.activeBank) state.activeBank = p.activeBank;
     if (Array.isArray(p.umaCategories)) state.umaCategories = p.umaCategories;
+    if (Array.isArray(p.pracCategories)) state.pracCategories = p.pracCategories;
     if (p.wpDir) state.wpDir = p.wpDir;
     if (p.wpOrder) state.wpOrder = p.wpOrder;
     if (p.wpCardMode) state.wpCardMode = p.wpCardMode;
@@ -775,7 +848,7 @@ function savePrefs() {
     autoSpeak: state.autoSpeak, showRomaji: state.showRomaji, showZh: state.showZh,
     showHira: state.showHira, ddaEnabled: state.ddaEnabled, voiceAutoNext: state.voiceAutoNext,
     shadowMode: state.shadowMode, wpScriptTypes: state.wpScriptTypes, wpCategories: state.wpCategories,
-    activeBank: state.activeBank, umaCategories: state.umaCategories, wpDir: state.wpDir, wpOrder: state.wpOrder, wpCardMode: state.wpCardMode,
+    activeBank: state.activeBank, umaCategories: state.umaCategories, pracCategories: state.pracCategories, wpDir: state.wpDir, wpOrder: state.wpOrder, wpCardMode: state.wpCardMode,
     spSource: state.spSource, spOrder: state.spOrder, chartCheckedRows: state.chartCheckedRows
   }));
 }
@@ -813,7 +886,7 @@ function initVoices() {
 function updateStatusBadge() {
   const el = document.getElementById('statusBadge');
   if (state.apiUrl && state.hasCloudTTS) el.textContent = '☁️ V3 雲端 Neural2 真人音';
-  else if (state.apiUrl) el.textContent = '🟢 V3.4 已同步（WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '）';
+  else if (state.apiUrl) el.textContent = '🟢 V3.5（WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length + '）';
   else if (state.jaVoice) el.textContent = '🔊 本機日語就緒（離線）';
   else el.textContent = '⚠️ 請檢查手機日語語音包';
 }
@@ -830,10 +903,10 @@ function stopAllAudio() {
   try { state.globalAudio.pause(); } catch (e) {}
 }
 
-async function speakText(rawStr) {
+async function speakText(rawStr, overrideRate) {
   if (!rawStr) return;
   const text = resolveTtsText(rawStr);
-  const rate = state.speeds[state.speedIdx] || 0.85;
+  const rate = (typeof overrideRate === 'number' && overrideRate > 0) ? overrideRate : (state.speeds[state.speedIdx] || 0.85);
   const key = text + '_' + rate.toFixed(2);
 
   if (state.audioCache.has(key)) {
@@ -945,7 +1018,7 @@ function levenshtein(a, b) {
 }
 
 function getTargetRomaji(targetText) {
-  const wp = lookupWordByJp(targetText, state.spSource === 'uma' ? 'uma' : state.activeBank);
+  const wp = lookupWordByJp(targetText, (state.spSource === 'uma' || state.spSource === 'prac') ? state.spSource : state.activeBank);
   if (wp) return wp.romaji || kanaToRomaji(wp.reading || wp.jp);
   return kanaToRomaji(targetText);
 }
@@ -957,7 +1030,7 @@ function checkWhitelistMatch(rawHeard, targetText) {
   const wl = state.whitelistMap[targetText] || [];
   if (wl.some(x => x && (h === x || (targetText.length === 1 && h.includes(x))))) return true;
   // 若為漢字詞彙，直接比對假名讀音
-  const wp = lookupWordByJp(targetText, state.spSource === 'uma' ? 'uma' : state.activeBank);
+  const wp = lookupWordByJp(targetText, (state.spSource === 'uma' || state.spSource === 'prac') ? state.spSource : state.activeBank);
   if (wp && wp.reading && (h === wp.reading || h.includes(wp.reading))) return true;
   return false;
 }
@@ -1137,7 +1210,7 @@ function runDDA(isOk, ms) {
 
 function recordResult(itemKey, isOk, ms, failReason, kind) {
   // 若是純假名字串拆字統計，若是 WP 詞彙直接以該詞彙統計
-  const keys = (kind === 'wp' || kind === 'uma' || state.wpByJp[itemKey] || state.umaByJp[itemKey])
+  const keys = (kind === 'wp' || kind === 'uma' || kind === 'prac' || state.wpByJp[itemKey] || state.umaByJp[itemKey] || state.pracByJp[itemKey])
     ? [itemKey]
     : (state.kanaByChar[itemKey] ? [itemKey] : Array.from(itemKey).filter(ch => state.kanaByChar[ch]));
   const useKeys = keys.length ? keys : [itemKey];
@@ -1159,7 +1232,7 @@ function recordResult(itemKey, isOk, ms, failReason, kind) {
   localStorage.setItem('kk_stats_v3', JSON.stringify(state.statsMap));
 
   if (!isOk) {
-    state.fixQueue[itemKey] = { streak: 0, reason: failReason || '選錯', kind: kind || (state.umaByJp[itemKey] ? 'uma' : (state.wpByJp[itemKey] ? 'wp' : 'kana')) };
+    state.fixQueue[itemKey] = { streak: 0, reason: failReason || '選錯', kind: kind || (state.umaByJp[itemKey] ? 'uma' : (state.pracByJp[itemKey] ? 'prac' : (state.wpByJp[itemKey] ? 'wp' : 'kana'))) };
     saveFixQueue();
   }
 
@@ -1455,12 +1528,22 @@ function skipQuiz() {
 
 // ==================== 8. 分頁 2：WP 實戰（英日馬名／血統／漢字／對話） ====================
 function getBankList(bank) {
-  return (bank || state.activeBank) === 'uma' ? state.umaList : state.wpList;
+  const b = bank || state.activeBank;
+  if (b === 'uma') return state.umaList;
+  if (b === 'prac') return state.practicalList;
+  return state.wpList;
+}
+function getBankSelectedCats(bank) {
+  const b = bank || state.activeBank;
+  if (b === 'uma') return state.umaCategories;
+  if (b === 'prac') return state.pracCategories;
+  return state.wpCategories;
 }
 function getActiveWpPool(forceBank) {
   const bank = forceBank || state.activeBank;
   const srcList = getBankList(bank);
-  const selCats = bank === 'uma' ? state.umaCategories : state.wpCategories;
+  const selCats = getBankSelectedCats(bank);
+  const q = (!forceBank && state.wpSearch) ? state.wpSearch.trim().toLowerCase() : '';
   let pool = srcList.filter(w => {
     const okScript = bank === 'uma' || !state.wpScriptTypes.length || state.wpScriptTypes.includes(w.scriptType);
     const okCat = !selCats.length || selCats.includes(w.category);
@@ -1469,18 +1552,84 @@ function getActiveWpPool(forceBank) {
       (state.wpLenFilter === 'short' && len <= 4) ||
       (state.wpLenFilter === 'mid' && len >= 5 && len <= 7) ||
       (state.wpLenFilter === 'long' && len >= 8);
-    return okScript && okCat && okLen;
+    const okSearch = !q ||
+      (w.jp && w.jp.toLowerCase().includes(q)) ||
+      (w.meaning && w.meaning.toLowerCase().includes(q)) ||
+      (w.reading && w.reading.toLowerCase().includes(q)) ||
+      (w.romaji && w.romaji.toLowerCase().includes(q)) ||
+      (w.note && w.note.toLowerCase().includes(q));
+    return okScript && okCat && okLen && okSearch;
   });
   return pool.length ? pool : srcList;
 }
 function updateBankButtons() {
   document.querySelectorAll('#wpBankBar button').forEach(b => {
-    const isUma = b.dataset.bank === 'uma';
     const isOn = b.dataset.bank === state.activeBank;
-    b.className = 'bank-btn' + (isOn ? (isUma ? ' uma-active' : ' active') : '');
+    let cls = 'bank-btn';
+    if (isOn) cls += (b.dataset.bank === 'uma' ? ' uma-active' : (b.dataset.bank === 'prac' ? ' prac-active' : ' active'));
+    b.className = cls;
   });
   const lbl = document.getElementById('wpCatLabel');
-  if (lbl) lbl.textContent = state.activeBank === 'uma' ? '🎀 賽馬娘分類（可複選｜依序按出生年排列）' : '🐎 WP10 主題分類（可複選）';
+  if (lbl) {
+    if (state.activeBank === 'uma') lbl.textContent = '🎀 賽馬娘分類（可複選｜依序按 1974→2015 出生年）';
+    else if (state.activeBank === 'prac') lbl.textContent = '✈️ 實用日語動線分類（選動線類會自動切為「依序模式」）';
+    else lbl.textContent = '🐎 WP10 主題分類（可複選）';
+  }
+  const priceBtn = document.getElementById('btnPriceDrill');
+  if (priceBtn) priceBtn.classList.toggle('hidden', state.activeBank !== 'prac');
+}
+function resolveDirectImgUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1) return 'https://lh3.googleusercontent.com/d/' + m1[1] + '=w500';
+  const m2 = s.match(/drive\.google\.com\/.*[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return 'https://lh3.googleusercontent.com/d/' + m2[1] + '=w500';
+  return s;
+}
+function buildUmaSilkSvg(w) {
+  const parts = String(w.colors || '#ec4899,#f8fafc').split(',');
+  const c1 = (parts[0] || '#ec4899').trim();
+  const c2 = (parts[1] || '#f8fafc').trim();
+  const en = String(w.meaning || '').split('/')[0].trim().slice(0, 24);
+  const yr = w.birthYear ? (w.birthYear + ' Born') : 'Uma Musume';
+  return '<div class="uma-silk-card">' +
+    '<svg viewBox="0 0 320 96" width="100%" height="84" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="' + c1 + '"/>' +
+        '<stop offset="100%" stop-color="#0f172a"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="320" height="96" fill="url(#sg)"/>' +
+      '<polygon points="0,78 320,56 320,96 0,96" fill="' + c2 + '" fill-opacity="0.16"/>' +
+      '<rect x="0" y="0" width="10" height="96" fill="' + c2 + '"/>' +
+      '<circle cx="52" cy="48" r="28" fill="' + c2 + '" fill-opacity="0.2" stroke="' + c2 + '" stroke-width="2.5"/>' +
+      '<text x="52" y="57" text-anchor="middle" font-size="28">🏇</text>' +
+      '<text x="94" y="34" fill="#ffffff" font-size="16" font-weight="800" font-family="sans-serif">' + w.jp.replace(/</g,'') + '</text>' +
+      '<text x="94" y="56" fill="' + c2 + '" font-size="12" font-weight="700" font-family="sans-serif">' + en.replace(/</g,'') + '</text>' +
+      '<text x="94" y="77" fill="#e2e8f0" font-size="11" font-family="sans-serif">🎀 ' + (w.category || '') + ' ｜ 📅 ' + yr + '</text>' +
+    '</svg></div>';
+}
+function renderUmaVisual(containerId, w, hideNameOnQuiz) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!w || (!w.birthYear && !w.imageUrl && !w.colors)) {
+    box.innerHTML = ''; box.classList.add('hidden'); return;
+  }
+  const directUrl = resolveDirectImgUrl(w.imageUrl);
+  box.classList.remove('hidden');
+  if (directUrl) {
+    box.innerHTML = '';
+    const img = document.createElement('img');
+    img.className = 'uma-photo';
+    img.src = directUrl;
+    img.alt = w.jp;
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { box.innerHTML = hideNameOnQuiz ? '' : buildUmaSilkSvg(w); };
+    box.appendChild(img);
+  } else {
+    if (hideNameOnQuiz) { box.innerHTML = ''; box.classList.add('hidden'); }
+    else box.innerHTML = buildUmaSilkSvg(w);
+  }
 }
 
 function formatMeaningHtml(text) {
@@ -1508,7 +1657,9 @@ function updateOrderButtons() {
 function renderWpFilters() {
   updateBankButtons();
   const isUma = state.activeBank === 'uma';
+  const isPrac = state.activeBank === 'prac';
   const srcList = getBankList(state.activeBank);
+  const flowCats = String(state.config.FLOW_AUTO_SEQ_CATS || DEFAULT_CFG.FLOW_AUTO_SEQ_CATS).split(',').map(s => s.trim()).filter(Boolean);
 
   const scripts = Array.from(new Set(srcList.map(w => w.scriptType).filter(Boolean)));
   const sBox = document.getElementById('wpScriptChips');
@@ -1540,14 +1691,16 @@ function renderWpFilters() {
   }
 
   const cats = Array.from(new Set(srcList.map(w => w.category).filter(Boolean)));
-  const selCats = isUma ? state.umaCategories : state.wpCategories;
+  const selCats = getBankSelectedCats(state.activeBank);
   const cBox = document.getElementById('wpCatChips');
   cBox.innerHTML = '';
   const allBtn = document.createElement('button');
   allBtn.className = 'btn-sm' + (selCats.length === 0 ? ' active' : '');
   allBtn.textContent = '全部分類';
   allBtn.onclick = () => {
-    if (isUma) state.umaCategories = []; else state.wpCategories = [];
+    if (isUma) state.umaCategories = [];
+    else if (isPrac) state.pracCategories = [];
+    else state.wpCategories = [];
     state.wpSeqCursor = 0; savePrefs(); renderWpFilters(); nextWp(true);
   };
   cBox.appendChild(allBtn);
@@ -1555,27 +1708,30 @@ function renderWpFilters() {
   cats.forEach(cat => {
     const b = document.createElement('button');
     b.className = 'btn-sm' + (selCats.includes(cat) ? ' active' : '');
-    b.textContent = cat;
+    const isFlow = flowCats.includes(cat);
+    b.textContent = (isFlow ? '🧭 ' : '') + cat;
     b.onclick = () => {
-      if (isUma) {
-        if (state.umaCategories.includes(cat)) state.umaCategories = state.umaCategories.filter(x => x !== cat);
-        else state.umaCategories.push(cat);
-      } else {
-        if (state.wpCategories.includes(cat)) state.wpCategories = state.wpCategories.filter(x => x !== cat);
-        else state.wpCategories.push(cat);
-        const testPool = state.wpList.filter(w =>
+      let arr = isUma ? state.umaCategories : (isPrac ? state.pracCategories : state.wpCategories);
+      if (arr.includes(cat)) arr = arr.filter(x => x !== cat);
+      else arr.push(cat);
+      if (isUma) state.umaCategories = arr;
+      else if (isPrac) state.pracCategories = arr;
+      else state.wpCategories = arr;
+
+      if (!isUma && state.wpScriptTypes.length > 0) {
+        const testPool = srcList.filter(w =>
           (!state.wpScriptTypes.length || state.wpScriptTypes.includes(w.scriptType)) &&
-          (!state.wpCategories.length || state.wpCategories.includes(w.category))
+          (!arr.length || arr.includes(w.category))
         );
-        if (testPool.length === 0 && state.wpScriptTypes.length > 0) {
+        if (testPool.length === 0) {
           state.wpScriptTypes = [];
           showToast('已自動開啟全部文字型態以顯示「' + cat + '」');
         }
-        if (cat === '數字與購物' && state.wpCategories.includes(cat) && state.wpOrder !== 'seq') {
-          state.wpOrder = 'seq';
-          updateOrderButtons();
-          showToast('🔢 已自動切換為「依序顯示」練習數字與購物！');
-        }
+      }
+      if (isFlow && arr.includes(cat) && state.wpOrder !== 'seq') {
+        state.wpOrder = 'seq';
+        updateOrderButtons();
+        showToast('🧭 已自動切換「動線依序模式」練習「' + cat + '」');
       }
       state.wpSeqCursor = 0;
       savePrefs(); renderWpFilters(); nextWp(true);
@@ -1609,9 +1765,11 @@ function renderWpCurrent() {
 
   const w = entry.item;
   const poolCnt = getActiveWpPool().length;
-  const seqTag = state.wpOrder === 'seq' && entry.seqPos ? ('｜依序 ' + entry.seqPos + '/' + poolCnt) : ('｜池 ' + poolCnt + ' 筆');
+  const seqTag = state.wpOrder === 'seq' && entry.seqPos ? ('｜🧭 第 ' + entry.seqPos + '/' + poolCnt + ' 站') : ('｜池 ' + poolCnt + ' 筆');
   const yrTag = w.birthYear ? ('｜📅 ' + w.birthYear + '年生') : '';
-  document.getElementById('wpMeta').textContent = (state.activeBank === 'uma' ? '🎀 ' : '🐎 ') + '[' + w.category + ']' + yrTag + seqTag;
+  const bankIcon = state.activeBank === 'uma' ? '🎀 ' : (state.activeBank === 'prac' ? '✈️ ' : '🐎 ');
+  document.getElementById('wpMeta').textContent = bankIcon + '[' + w.category + ']' + yrTag + seqTag;
+  renderUmaVisual('wpVisualBox', state.activeBank === 'uma' ? w : null, state.wpDir === 'en2jp');
   document.getElementById('btnWpSeg').classList.toggle('hidden', state.wpDir === 'en2jp');
 
   const promptEl = document.getElementById('wpPrompt');
@@ -1675,11 +1833,52 @@ function renderWpCurrent() {
   }
 }
 
+function highlightWarnings(txt) {
+  return String(txt || '').replace(/(【[^】]+】)/g, '<span class="warn-pill">$1</span>');
+}
 function buildNoteHtml(w) {
   const yr = w.birthYear ? '<span class="year-badge">📅 ' + w.birthYear + '年生</span>' : '';
   return '<strong>📌 意義：</strong>' + formatMeaningHtml(w.meaning) + yr +
     '<br><strong>🔪 斷詞：</strong>' + w.seg + '（' + w.romaji + '）' +
-    (w.note ? '<br><strong>🏆 事蹟與註記：</strong>' + w.note : '');
+    (w.note ? '<br><strong>💡 註記／事蹟：</strong>' + highlightWarnings(w.note) : '');
+}
+function stopCardAudioLoop() {
+  state.cardLooping = false;
+  state.cardLoopToken++;
+  const btn = document.getElementById('btnCardAudioLoop');
+  if (btn) { btn.classList.remove('active'); btn.textContent = '🎧 雙速輪播'; }
+}
+async function toggleCardAudioLoop() {
+  if (state.cardLooping) { stopCardAudioLoop(); stopAllAudio(); showToast('已停止字卡雙速輪播'); return; }
+  state.cardLooping = true;
+  state.cardLoopToken++;
+  const myToken = state.cardLoopToken;
+  const btn = document.getElementById('btnCardAudioLoop');
+  if (btn) { btn.classList.add('active'); btn.textContent = '⏹ 停止輪播'; }
+  showToast('🎧 開始雙速磨耳朵輪播（0.65x 慢速 ➔ 1.0x 原速）');
+
+  while (state.cardLooping && state.cardLoopToken === myToken && state.tab === 'wp' && state.wpDir === 'card') {
+    const w = state.wpHistory[state.wpIdx]?.item;
+    if (!w) break;
+    await speakText(w.jp, 0.65);
+    if (!state.cardLooping || state.cardLoopToken !== myToken) break;
+    await new Promise(r => setTimeout(r, 700));
+    if (!state.cardLooping || state.cardLoopToken !== myToken) break;
+    await speakText(w.jp, 1.0);
+    if (!state.cardLooping || state.cardLoopToken !== myToken) break;
+    if (state.wpCardMode === 'manual') {
+      const box = document.getElementById('wpNoteBox');
+      box.innerHTML = buildNoteHtml(w);
+      box.classList.remove('hidden');
+    }
+    await new Promise(r => setTimeout(r, cfgNum('CARD_LOOP_PAUSE_MS', 1500)));
+    if (!state.cardLooping || state.cardLoopToken !== myToken || state.tab !== 'wp') break;
+    const prevAutoSpeak = state.autoSpeak;
+    state.autoSpeak = false;
+    nextWp(false);
+    state.autoSpeak = prevAutoSpeak;
+  }
+  stopCardAudioLoop();
 }
 function revealWpCardNote() {
   const w = state.wpHistory[state.wpIdx]?.item;
@@ -1791,8 +1990,8 @@ function skipWp() {
 
 // ==================== 9. 分頁 3：口說辨識（免手點＋即時搶答＋白名單） ====================
 function generateSpeechItem() {
-  if (state.spSource === 'wp' || state.spSource === 'uma') {
-    const bank = state.spSource === 'uma' ? 'uma' : 'wp';
+  if (state.spSource === 'wp' || state.spSource === 'uma' || state.spSource === 'prac') {
+    const bank = state.spSource;
     const pool = getActiveWpPool(bank);
     let w;
     if (state.spOrder === 'seq') {
@@ -1803,7 +2002,7 @@ function generateSpeechItem() {
       w = pickWeighted(pool, x => x.jp, last);
     }
     const yr = w.birthYear ? ('（' + w.birthYear + '年生）') : '';
-    return { text: w.jp, seg: w.seg, romaji: w.romaji, meaning: w.meaning + yr, note: w.note, reading: w.reading, kind: bank };
+    return { text: w.jp, seg: w.seg, romaji: w.romaji, meaning: w.meaning + yr, note: w.note, reading: w.reading, kind: bank, rawObj: w };
   }
   const k = generateKanaItem(state.charLen);
   return { text: k.text, seg: k.text, romaji: k.romaji, meaning: '「' + k.zh + '」', note: k.units.length === 1 ? k.units[0].tip : '', reading: k.hira, kind: 'kana' };
@@ -1823,6 +2022,7 @@ function renderSpeechCurrent(autoTriggerHandsFree) {
   kEl.className = 'big-kana' + (it.text.length <= 4 ? ' short' : '');
   kEl.textContent = it.text;
   document.getElementById('speechMeaning').textContent = it.meaning || '';
+  renderUmaVisual('spVisualBox', it.kind === 'uma' ? it.rawObj : null, false);
   document.getElementById('speechHint').textContent = state.showRomaji ? (it.romaji + (it.reading && it.kind !== 'kana' ? '（' + it.reading + '）' : '')) : '（已隱藏讀音，可點 🔪 拆字）';
   document.getElementById('speechLive').textContent = '';
   document.getElementById('speechAlts').innerHTML = '';
@@ -1965,8 +2165,9 @@ function renderFixView() {
 
   const t = keys[0];
   const rec = state.fixQueue[t];
-  const wpObj = lookupWordByJp(t, rec.kind === 'uma' ? 'uma' : 'wp');
-  state.currentFix = { text: t, wp: wpObj, kind: wpObj ? (rec.kind === 'uma' ? 'uma' : 'wp') : 'kana' };
+  const fBank = (rec.kind === 'uma' || rec.kind === 'prac') ? rec.kind : 'wp';
+  const wpObj = lookupWordByJp(t, fBank);
+  state.currentFix = { text: t, wp: wpObj, kind: wpObj ? fBank : 'kana' };
   state.fixAnswered = false;
 
   document.getElementById('fixItemProgress').textContent =
@@ -1993,7 +2194,7 @@ function renderFixView() {
     grid.innerHTML = '';
     if (wpObj) {
       grid.className = 'options-grid single-col';
-      const opts = buildWpDistractors(wpObj, getBankList(rec.kind === 'uma' ? 'uma' : 'wp'));
+      const opts = buildWpDistractors(wpObj, getBankList((rec.kind === 'uma' || rec.kind === 'prac') ? rec.kind : 'wp'));
       opts.forEach(o => {
         const b = document.createElement('button');
         b.className = 'opt-btn len-long';
@@ -2259,7 +2460,7 @@ function updateSummaryText() {
 async function loadFromGasApi() {
   if (!state.apiUrl) return;
   try {
-    document.getElementById('statusBadge').textContent = '⏳ 同步 7 張參數表中...';
+    document.getElementById('statusBadge').textContent = '⏳ 同步 8 張參數表中...';
     const url = state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'action=getData';
     const res = await fetch(url);
     const data = await res.json();
@@ -2268,6 +2469,7 @@ async function loadFromGasApi() {
     if (data.kanaList?.length) state.kanaList = data.kanaList;
     if (data.wpList?.length) state.wpList = data.wpList;
     if (data.umaList?.length) state.umaList = data.umaList;
+    if (data.practicalList?.length) state.practicalList = data.practicalList;
     if (data.whitelistMap) state.whitelistMap = data.whitelistMap;
     if (data.config) state.config = Object.assign({}, DEFAULT_CFG, data.config);
     if (data.statsMap) {
@@ -2278,7 +2480,7 @@ async function loadFromGasApi() {
     state.hasCloudTTS = Boolean(data.hasCloudTTS);
 
     localStorage.setItem('kk_v3_cache', JSON.stringify({
-      kanaList: state.kanaList, wpList: state.wpList, umaList: state.umaList, whitelistMap: state.whitelistMap,
+      kanaList: state.kanaList, wpList: state.wpList, umaList: state.umaList, practicalList: state.practicalList, whitelistMap: state.whitelistMap,
       config: state.config, bestScores: state.bestScores, hasCloudTTS: state.hasCloudTTS
     }));
 
@@ -2289,7 +2491,7 @@ async function loadFromGasApi() {
     updateStatusBadge();
     updateHUD();
     if (state.tab === 'chart') renderChartView();
-    showToast('☁️ V3.4 同步成功：' + state.kanaList.length + ' 音＋WP ' + state.wpList.length + ' 詞＋賽馬娘 ' + state.umaList.length + ' 匹');
+    showToast('☁️ V3.5 同步完成：WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length);
   } catch (err) {
     document.getElementById('statusBadge').textContent = '⚠️ API 失敗（使用快取）';
     showToast('同步失敗：' + err.message);
@@ -2326,11 +2528,97 @@ async function syncToSheets() {
   }
 }
 
+
+// ==================== 12B. 日本購物「金額報價聽力機」（自動處理百千促濁音變） ====================
+function numToJpKana(n) {
+  const ones = ['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
+  const tens = ['','じゅう','にじゅう','さんじゅう','よんじゅう','ごじゅう','ろくじゅう','ななじゅう','はちじゅう','きゅうじゅう'];
+  const hundreds = ['','ひゃく','にひゃく','さんびゃく','よんひゃく','ごひゃく','ろっぴゃく','ななひゃく','はっぴゃく','きゅうひゃく'];
+  const thousands = ['','せん','にせん','さんぜん','よんせん','ごせん','ろくせん','ななせん','はっせん','きゅうせん'];
+  let out = '';
+  const man = Math.floor(n / 10000);
+  if (man > 0) out += (man >= 10 ? numToJpKana(man) : ones[man]) + 'まん';
+  const r1 = n % 10000;
+  const sen = Math.floor(r1 / 1000);
+  if (sen > 0) out += thousands[sen];
+  const r2 = r1 % 1000;
+  const hyaku = Math.floor(r2 / 100);
+  if (hyaku > 0) out += hundreds[hyaku];
+  const r3 = r2 % 100;
+  const ju = Math.floor(r3 / 10);
+  if (ju > 0) out += tens[ju];
+  const ichi = r3 % 10;
+  if (ichi > 0) out += ones[ichi];
+  return out || 'ぜろ';
+}
+
+function generatePriceQuestion() {
+  state.priceAnswered = false;
+  let val = 0;
+  if (state.priceTier === 100) {
+    val = (1 + Math.floor(Math.random() * 9)) * 100 + Math.floor(Math.random() * 10) * 10;
+  } else if (state.priceTier === 1000) {
+    val = (1 + Math.floor(Math.random() * 9)) * 1000 + Math.floor(Math.random() * 10) * 100 + (Math.random() < 0.5 ? 50 : 0);
+  } else {
+    val = (1 + Math.floor(Math.random() * 9)) * 10000 + Math.floor(Math.random() * 10) * 1000 + Math.floor(Math.random() * 10) * 100;
+  }
+  const kana = numToJpKana(val) + 'えん';
+  const used = new Set([val]);
+  const opts = [val];
+  let guard = 0;
+  while (opts.length < 4 && guard < 60) {
+    guard++;
+    const step = state.priceTier === 100 ? 100 : (state.priceTier === 1000 ? 1000 : 10000);
+    const deltaChoices = [step, -step, step / 10, -step / 10, step * 2, -step * 2, step / 5];
+    const d = deltaChoices[Math.floor(Math.random() * deltaChoices.length)];
+    const cand = Math.round(val + d);
+    if (cand > 0 && !used.has(cand)) { used.add(cand); opts.push(cand); }
+  }
+  opts.sort(() => Math.random() - 0.5);
+  state.priceCurrent = { val, kana, opts };
+
+  document.getElementById('priceDisplay').textContent = '👂 聽聽看是多少日圓？';
+  document.getElementById('priceKanaHint').textContent = '（作答後顯示完整日文讀音）';
+  const fb = document.getElementById('priceFeedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+
+  const grid = document.getElementById('priceOptions');
+  grid.innerHTML = '';
+  opts.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn len-long';
+    b.dataset.price = String(p);
+    b.textContent = '¥' + p.toLocaleString();
+    b.onclick = () => onPriceAnswer(p, b);
+    grid.appendChild(b);
+  });
+  speakText('ごうけい、' + kana + '、になります');
+}
+
+function onPriceAnswer(picked, btnEl) {
+  if (state.priceAnswered || !state.priceCurrent) return;
+  state.priceAnswered = true;
+  const cur = state.priceCurrent;
+  const ok = picked === cur.val;
+  document.getElementById('priceDisplay').textContent = '¥' + cur.val.toLocaleString() + ' 円';
+  document.getElementById('priceKanaHint').textContent = cur.kana + '（' + kanaToRomaji(cur.kana) + '）';
+  document.querySelectorAll('#priceOptions .opt-btn').forEach(b => {
+    if (Number(b.dataset.price) === cur.val) b.classList.add('correct');
+    else if (b === btnEl && !ok) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('priceFeedback');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+  fb.innerHTML = ok
+    ? '<strong>✅ 聽對了！</strong> 結帳 ¥' + cur.val.toLocaleString() + '（' + cur.kana + '）'
+    : '<strong>❌ 正解是 ¥' + cur.val.toLocaleString() + '</strong>（讀音：' + cur.kana + '）';
+  vibrate(ok ? 20 : [50, 40, 50]);
+}
+
 // ==================== 13. 事件綁定 ====================
 function bindEvents() {
   document.querySelectorAll('.tab').forEach(t => {
     t.onclick = () => {
-      clearAutoTimers(); stopRecognition(); stopChartLoop();
+      clearAutoTimers(); stopRecognition(); stopChartLoop(); stopCardAudioLoop();
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
       state.tab = t.dataset.tab;
@@ -2418,7 +2706,9 @@ function bindEvents() {
       state.wpSeqCursor = 0;
       state.wpHistory = []; state.wpIdx = -1;
       savePrefs(); renderWpFilters(); nextWp(true);
-      showToast(state.activeBank === 'uma' ? '🎀 已切換至「賽馬娘 Pretty Derby 獨立詞庫」' : '🐎 已切換至「WP10 實戰詞庫」');
+      stopCardAudioLoop();
+      const bankMsgs = { wp: '🐎 已切換至「WP10 實戰詞庫」', uma: '🎀 已切換至「賽馬娘 Pretty Derby 獨立詞庫」', prac: '✈️ 已切換至「日本旅遊與實用日語詞庫」' };
+      showToast(bankMsgs[state.activeBank] || '');
     };
   });
   document.querySelectorAll('#wpDirChips button[data-wpdir]').forEach(b => {
@@ -2470,14 +2760,37 @@ function bindEvents() {
     document.getElementById('wpPrompt').textContent = state.wpShowSeg ? w.seg : w.jp;
   };
   document.getElementById('btnWpCardReveal').onclick = revealWpCardNote;
+  document.getElementById('btnCardAudioLoop').onclick = toggleCardAudioLoop;
+  const searchEl = document.getElementById('inpWpSearch');
+  searchEl.oninput = () => { state.wpSearch = searchEl.value; state.wpSeqCursor = 0; nextWp(true); };
+  document.getElementById('btnWpSearchClear').onclick = () => { searchEl.value = ''; state.wpSearch = ''; state.wpSeqCursor = 0; nextWp(true); };
+
+  document.getElementById('btnPriceDrill').onclick = () => {
+    stopCardAudioLoop(); clearAutoTimers();
+    document.getElementById('priceModal').classList.remove('hidden');
+    generatePriceQuestion();
+  };
+  document.getElementById('btnClosePrice').onclick = () => { stopAllAudio(); document.getElementById('priceModal').classList.add('hidden'); };
+  document.getElementById('btnPricePlay').onclick = () => { if (state.priceCurrent) speakText('ごうけい、' + state.priceCurrent.kana + '、になります'); };
+  document.getElementById('btnPriceReplay').onclick = () => { if (state.priceCurrent) speakText(state.priceCurrent.kana); };
+  document.getElementById('btnPriceNext').onclick = generatePriceQuestion;
+  document.querySelectorAll('#priceTierChips button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#priceTierChips button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.priceTier = Number(b.dataset.tier);
+      generatePriceQuestion();
+    };
+  });
+
   document.getElementById('btnWpCardKnow').onclick = () => {
     const w = state.wpHistory[state.wpIdx]?.item;
-    if (w) recordResult(w.jp, true, Math.round(performance.now() - state.qStartTime), '', 'wp');
+    if (w) recordResult(w.jp, true, Math.round(performance.now() - state.qStartTime), '', state.activeBank);
     nextWp(false);
   };
   document.getElementById('btnWpCardFix').onclick = () => {
     const w = state.wpHistory[state.wpIdx]?.item;
-    if (w) { recordResult(w.jp, false, 3000, '字卡不熟', 'wp'); showToast('已記進「修正」'); }
+    if (w) { recordResult(w.jp, false, 3000, '字卡不熟', state.activeBank); showToast('已記進「修正」'); }
     nextWp(false);
   };
   document.getElementById('btnWpPrev').onclick = prevWp;
