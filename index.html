@@ -4,229 +4,229 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>片假名極速辨識 V2</title>
+  <title>WP10 片假名＆血統極速辨識 V3</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --card2: #273549; --border: #334155;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
-      --ok: #22c55e; --err: #ef4444; --warn: #f59e0b; --purple: #a855f7;
+      --bg:#0f172a; --card:#1e293b; --card2:#273549; --border:#334155;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8;
+      --ok:#22c55e; --err:#ef4444; --warn:#f59e0b; --purple:#a855f7;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Noto Sans JP", sans-serif;
-      touch-action: manipulation; min-height: 100dvh;
+      margin:0; padding:0; background:var(--bg); color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Noto Sans JP",sans-serif;
+      touch-action:manipulation; min-height:100dvh;
     }
     .app {
-      max-width: 540px; margin: 0 auto; min-height: 100dvh;
-      display: flex; flex-direction: column; padding: 8px 10px 16px; gap: 8px;
+      max-width:560px; margin:0 auto; min-height:100dvh;
+      display:flex; flex-direction:column; padding:8px 10px 14px; gap:8px;
     }
-
-    /* 頂部列 */
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; }
     .badge {
-      font-size: 11px; padding: 4px 8px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--border); color: var(--accent);
+      font-size:11px; padding:4px 8px; border-radius:999px;
+      background:var(--card); border:1px solid var(--border); color:var(--accent);
     }
-    .top-actions { display: flex; gap: 5px; align-items: center; }
+    .top-actions { display:flex; gap:5px; align-items:center; }
     .btn-sm {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 6px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background:var(--card); color:var(--text); border:1px solid var(--border);
+      border-radius:9px; padding:5px 9px; font-size:12px; font-weight:600; cursor:pointer;
     }
-    .btn-sm:active { background: var(--card2); }
-    .btn-sm.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.14); }
-    .btn-sm.warn { border-color: var(--warn); color: #fde68a; }
+    .btn-sm:active { background:var(--card2); }
+    .btn-sm.active { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.16); }
+    .btn-sm.ok { border-color:var(--ok); color:#86efac; background:rgba(34,197,94,0.16); }
+    .btn-sm.warn { border-color:var(--warn); color:#fde68a; background:rgba(245,158,11,0.15); }
+    .btn-sm.purple { border-color:var(--purple); color:#e9d5ff; background:rgba(168,85,247,0.18); }
 
-    /* 四大主分頁 */
+    /* 五大主分頁 */
     .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      background: var(--card); padding: 4px; border-radius: 12px;
+      display:grid; grid-template-columns:repeat(5, 1fr); gap:3px;
+      background:var(--card); padding:4px; border-radius:12px;
     }
     .tab {
-      border: none; background: transparent; color: var(--muted); position: relative;
-      padding: 8px 2px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+      border:none; background:transparent; color:var(--muted);
+      padding:8px 2px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
     }
-    .tab.active { background: var(--accent); color: #0f172a; }
+    .tab.active { background:var(--accent); color:#0f172a; }
     .tab-dot {
-      display: inline-block; background: var(--err); color: #fff;
-      font-size: 10px; padding: 1px 5px; border-radius: 999px; margin-left: 3px;
+      display:inline-block; background:var(--err); color:#fff;
+      font-size:10px; padding:0 4px; border-radius:999px; margin-left:2px;
     }
 
-    /* 折疊控制面板 */
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
-    .panel-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted); cursor: pointer;
-    }
-    .ctrl-section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .ctrl-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; display: block; }
-    .row-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .pill {
-      padding: 6px 0; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 700;
-      text-align: center; cursor: pointer;
-    }
-    .pill.on { background: rgba(56,189,248,0.18); border-color: var(--accent); color: var(--accent); }
-
-    /* 勾選固定模式群組 */
-    .check-grid { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-    .chk-item {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 12px; color: var(--text); cursor: pointer;
-      background: var(--bg); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
-    }
-    .chk-item input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
-
-    .chip-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-
-    /* 鼓勵 / 挑戰狀態列 */
+    /* HUD */
     .hud {
-      display: flex; justify-content: space-between; align-items: center;
-      background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
-      border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px;
-      font-size: 12px; font-weight: 700;
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;
+      background:linear-gradient(90deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
+      border:1px solid var(--border); border-radius:10px; padding:6px 10px;
+      font-size:12px; font-weight:700;
     }
-    .hud-score { color: #fde68a; }
-    .hud-combo { color: #86efac; }
-    .hud-challenge { color: #fca5a5; }
+    .hud-score { color:#fde68a; }
+    .hud-combo { color:#86efac; }
+    .hud-mode  { color:#fca5a5; }
 
-    /* 舞台卡片 */
-    .stage { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    /* 設定面板 */
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 10px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); cursor:pointer; gap:8px; }
+    .ctrl-sec { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+    .ctrl-lbl { font-size:11px; color:var(--muted); margin-bottom:5px; display:block; }
+    .check-grid { display:flex; flex-wrap:wrap; gap:6px; }
+    .chk-item {
+      display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--text);
+      background:var(--bg); padding:5px 8px; border-radius:8px; border:1px solid var(--border); cursor:pointer;
+    }
+    .chk-item input { accent-color:var(--accent); width:14px; height:14px; margin:0; }
+    .chip-row { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+    .row-pills { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-top:6px; }
+    .pill {
+      padding:6px 2px; border-radius:8px; border:1px solid var(--border);
+      background:var(--bg); color:var(--muted); font-size:13px; font-weight:700; text-align:center; cursor:pointer;
+    }
+    .pill.on { background:rgba(56,189,248,0.18); border-color:var(--accent); color:var(--accent); }
+
+    /* 主舞台 */
+    .stage { flex:1; display:flex; flex-direction:column; gap:8px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 12px; text-align: center; position: relative; overflow: hidden;
+      background:var(--card); border:1px solid var(--border); border-radius:15px;
+      padding:12px; text-align:center; position:relative; overflow:hidden;
     }
-    .auto-bar-wrap { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: transparent; }
-    .auto-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
-
+    .auto-bar-wrap { position:absolute; top:0; left:0; right:0; height:4px; background:transparent; }
+    .auto-bar { height:100%; width:0%; background:var(--accent); transition:width 0.08s linear; }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); gap:6px; }
     .audio-circle {
-      width: 68px; height: 68px; border-radius: 50%; margin: 8px auto 6px;
-      border: 2px solid var(--accent); background: rgba(56,189,248,0.14);
-      color: var(--accent); font-size: 28px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      width:64px; height:64px; border-radius:50%; margin:8px auto 6px;
+      border:2px solid var(--accent); background:rgba(56,189,248,0.14);
+      color:var(--accent); font-size:26px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
     }
-    .audio-circle:active { transform: scale(0.92); }
-    .hint-line { font-size: 17px; font-weight: 700; color: #e2e8f0; min-height: 24px; margin-top: 4px; }
-    .big-kana { font-size: 42px; font-weight: 800; letter-spacing: 5px; margin: 10px 0 4px; line-height: 1.25; word-break: break-all; }
-    .sub-meaning { font-size: 14px; color: var(--accent); font-weight: 700; min-height: 20px; }
+    .audio-circle:active { transform:scale(0.92); }
+    .hint-line { font-size:16px; font-weight:700; color:#e2e8f0; min-height:22px; margin-top:4px; word-break:break-word; }
+    .big-kana { font-size:32px; font-weight:800; letter-spacing:2px; margin:8px 0 4px; line-height:1.3; word-break:break-word; }
+    .big-kana.short { font-size:44px; letter-spacing:5px; }
+    .sub-line { font-size:13px; color:var(--accent); font-weight:700; min-height:18px; }
+    .note-box {
+      margin-top:6px; padding:7px 9px; border-radius:10px; background:var(--bg);
+      border:1px solid var(--border); font-size:12px; color:#cbd5e1; text-align:left; line-height:1.45;
+    }
 
-    /* 選項格 */
-    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    /* 四選一按鈕 */
+    .options-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+    .options-grid.single-col { grid-template-columns:1fr; }
     .opt-btn {
-      min-height: 78px; padding: 8px 4px; border-radius: 14px;
-      border: 2px solid var(--border); background: var(--card); color: var(--text);
-      font-size: 28px; font-weight: 800; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      word-break: break-all; line-height: 1.15;
+      min-height:72px; padding:8px 6px; border-radius:13px;
+      border:2px solid var(--border); background:var(--card); color:var(--text);
+      font-size:24px; font-weight:800; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      word-break:break-word; line-height:1.2; text-align:center;
     }
-    .opt-btn.len-1 { font-size: 38px; }
-    .opt-btn.len-4, .opt-btn.len-5 { font-size: 21px; }
-    .opt-btn:active { transform: scale(0.96); }
-    .opt-btn.correct { background: rgba(34,197,94,0.24); border-color: var(--ok); color: #86efac; }
-    .opt-btn.wrong { background: rgba(239,68,68,0.24); border-color: var(--err); color: #fca5a5; }
-    .opt-sub { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 3px; }
-
-    /* 語音辨識區 */
-    .mic-btn {
-      width: 82px; height: 82px; border-radius: 50%; margin: 8px auto;
-      border: 3px solid var(--purple); background: rgba(168,85,247,0.16);
-      color: #e9d5ff; font-size: 32px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.15s;
-    }
-    .mic-btn.recording {
-      background: rgba(239,68,68,0.3); border-color: var(--err); color: #fff;
-      box-shadow: 0 0 0 8px rgba(239,68,68,0.2); transform: scale(1.06);
-    }
-    .speech-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 10px; margin-top: 8px; font-size: 13px; text-align: left; line-height: 1.5;
-    }
-    .slider-row {
-      display: flex; align-items: center; gap: 8px; margin-top: 8px;
-      background: var(--bg); padding: 6px 10px; border-radius: 10px; font-size: 12px;
-    }
-    .slider-row input[type="range"] { flex: 1; accent-color: var(--purple); }
+    .opt-btn.len-1 { font-size:36px; }
+    .opt-btn.len-long { font-size:16px; font-weight:700; min-height:60px; }
+    .opt-btn:active { transform:scale(0.97); }
+    .opt-btn.correct { background:rgba(34,197,94,0.26); border-color:var(--ok); color:#86efac; }
+    .opt-btn.wrong { background:rgba(239,68,68,0.24); border-color:var(--err); color:#fca5a5; }
+    .opt-btn.reveal { background:rgba(245,158,11,0.24); border-color:var(--warn); color:#fde68a; }
+    .opt-sub { font-size:11px; font-weight:500; color:var(--muted); margin-top:3px; }
 
     /* 回饋卡 */
-    .feedback {
-      border-radius: 12px; padding: 10px; font-size: 13px; line-height: 1.5; display: none;
-    }
-    .feedback.show { display: block; }
-    .feedback.ok { background: rgba(34,197,94,0.15); border: 1px solid var(--ok); color: #bbf7d0; }
-    .feedback.err { background: rgba(239,68,68,0.16); border: 1px solid var(--err); color: #fecaca; }
+    .feedback { border-radius:12px; padding:9px 11px; font-size:13px; line-height:1.45; display:none; text-align:left; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.15); border:1px solid var(--ok); color:#bbf7d0; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--err); color:#fecaca; }
+    .feedback.warn { background:rgba(245,158,11,0.16); border:1px solid var(--warn); color:#fde68a; }
 
-    /* 底部固定拇指導航列（前後鍵、重播、跳過） */
-    .nav-bar {
-      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-top: auto;
+    /* 口說麥克風區 */
+    .mic-btn {
+      width:78px; height:78px; border-radius:50%; margin:8px auto;
+      border:3px solid var(--purple); background:rgba(168,85,247,0.16);
+      color:#e9d5ff; font-size:30px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; transition:all 0.15s;
     }
+    .mic-btn.recording {
+      background:rgba(239,68,68,0.3); border-color:var(--err); color:#fff;
+      box-shadow:0 0 0 8px rgba(239,68,68,0.2); transform:scale(1.06);
+    }
+    .live-sub {
+      min-height:24px; font-size:14px; font-weight:700; color:#d8b4fe; margin-top:4px;
+    }
+    .speech-box {
+      background:var(--bg); border:1px solid var(--border); border-radius:12px;
+      padding:8px 10px; margin-top:6px; font-size:12px; text-align:left; line-height:1.5;
+    }
+    .alt-list { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .slider-row {
+      display:flex; align-items:center; gap:8px; margin-top:8px;
+      background:var(--bg); padding:6px 10px; border-radius:10px; font-size:12px;
+    }
+    .slider-row input[type="range"] { flex:1; accent-color:var(--purple); }
+
+    /* 底部拇指導航列 */
+    .nav-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:auto; }
     .nav-btn {
-      padding: 12px 4px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+      padding:12px 4px; border-radius:12px; border:1px solid var(--border);
+      background:var(--card); color:var(--text); font-size:13px; font-weight:700; cursor:pointer;
     }
-    .nav-btn:active { background: var(--card2); }
-    .nav-btn.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .nav-btn.skip { border-color: var(--warn); color: #fde68a; }
+    .nav-btn:active { background:var(--card2); }
+    .nav-btn.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .nav-btn.skip { border-color:var(--warn); color:#fde68a; }
 
-    /* 五十音互動表 */
-    .chart-detail {
-      background: var(--card); border: 1px solid var(--accent); border-radius: 12px;
-      padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    /* 五十音表與循環連播 */
+    .chart-banner {
+      background:var(--card); border:1px solid var(--accent); border-radius:12px;
+      padding:10px; display:flex; flex-direction:column; gap:6px;
     }
-    .chart-grid { display: flex; flex-direction: column; gap: 5px; }
-    .chart-row { display: grid; grid-template-columns: 58px repeat(5, 1fr); gap: 5px; }
+    .chart-grid { display:flex; flex-direction:column; gap:5px; }
+    .chart-row { display:grid; grid-template-columns:28px 54px repeat(5, 1fr); gap:4px; align-items:center; }
+    .row-chk { width:20px; height:20px; accent-color:var(--accent); cursor:pointer; justify-self:center; }
     .row-play-btn {
-      border-radius: 9px; border: 1px solid var(--accent); background: rgba(56,189,248,0.12);
-      color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 2px;
+      border-radius:8px; border:1px solid var(--accent); background:rgba(56,189,248,0.12);
+      color:var(--accent); font-size:11px; font-weight:700; cursor:pointer; padding:7px 2px;
     }
-    .row-play-btn.playing { background: var(--accent); color: #0f172a; }
+    .row-play-btn.playing { background:var(--accent); color:#0f172a; }
     .kana-cell {
-      border-radius: 9px; border: 1px solid var(--border); background: var(--card);
-      color: var(--text); padding: 8px 2px; text-align: center; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: transform 0.08s;
+      border-radius:9px; border:1px solid var(--border); background:var(--card);
+      color:var(--text); padding:7px 2px; text-align:center; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height:48px;
     }
-    .kana-cell:active { transform: scale(0.93); }
-    .kana-cell.empty { visibility: hidden; pointer-events: none; }
-    .kana-cell.speaking { border-color: #fff; background: var(--accent) !important; color: #0f172a !important; transform: scale(1.06); }
-    .kana-cell.heat-red { background: rgba(239,68,68,0.22); border-color: #ef4444; }
-    .kana-cell.heat-yellow { background: rgba(245,158,11,0.2); border-color: #f59e0b; }
-    .kana-cell.heat-green { background: rgba(34,197,94,0.18); border-color: #22c55e; }
-    .cell-k { font-size: 21px; font-weight: 800; line-height: 1.1; }
-    .cell-r { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .kana-cell.empty { visibility:hidden; pointer-events:none; }
+    .kana-cell.speaking { border-color:#fff; background:var(--accent) !important; color:#0f172a !important; transform:scale(1.06); }
+    .kana-cell.heat-red { background:rgba(239,68,68,0.22); border-color:#ef4444; }
+    .kana-cell.heat-yellow { background:rgba(245,158,11,0.20); border-color:#f59e0b; }
+    .kana-cell.heat-green { background:rgba(34,197,94,0.18); border-color:#22c55e; }
+    .cell-k { font-size:19px; font-weight:800; line-height:1.1; }
+    .cell-r { font-size:10px; color:var(--muted); margin-top:2px; }
+    .kana-cell.speaking .cell-r { color:#0f172a; font-weight:700; }
 
-    /* 修正清單標籤 */
-    .fix-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    /* 修正清單 */
+    .fix-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; max-height:92px; overflow-y:auto; }
     .fix-chip {
-      background: rgba(239,68,68,0.15); border: 1px solid var(--err); color: #fecaca;
-      border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 700;
+      background:rgba(239,68,68,0.15); border:1px solid var(--err); color:#fecaca;
+      border-radius:8px; padding:3px 7px; font-size:12px; font-weight:700;
     }
 
     /* Toast & Modal */
     .toast {
-      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-      background: #020617; color: #f8fafc; border: 1px solid var(--accent);
-      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      z-index: 99; display: none; white-space: nowrap;
+      position:fixed; bottom:68px; left:50%; transform:translateX(-50%);
+      background:#020617; color:#f8fafc; border:1px solid var(--accent);
+      padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700;
+      z-index:99; display:none; max-width:92vw; text-align:center;
     }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+      position:fixed; inset:0; background:rgba(0,0,0,0.75);
+      display:flex; align-items:center; justify-content:center; padding:14px; z-index:100;
     }
     .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 440px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      width:100%; max-width:460px; padding:16px; display:flex; flex-direction:column; gap:10px;
     }
     .modal input[type="url"] {
-      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 13px;
+      width:100%; padding:10px; border-radius:10px; border:1px solid var(--border);
+      background:var(--bg); color:var(--text); font-size:13px;
     }
-    .hidden { display: none !important; }
+    .hidden { display:none !important; }
   </style>
 </head>
 <body>
 <div class="app">
-  <!-- 頂部狀態與快速控制 -->
+  <!-- 頂部狀態列 -->
   <div class="topbar">
     <span class="badge" id="statusBadge">🔊 本機語音就緒</span>
     <div class="top-actions">
@@ -236,31 +236,31 @@
     </div>
   </div>
 
-  <!-- 主分頁 -->
+  <!-- 五大核心分頁 -->
   <div class="tabs">
     <button class="tab active" data-tab="quiz">聽音選字</button>
+    <button class="tab" data-tab="wp">WP實戰</button>
     <button class="tab" data-tab="speech">口說辨識</button>
-    <button class="tab" data-tab="fix">逐一修正<span class="tab-dot hidden" id="fixDot">0</span></button>
-    <button class="tab" data-tab="chart">五十音表</button>
+    <button class="tab" data-tab="fix">修正<span class="tab-dot hidden" id="fixDot">0</span></button>
+    <button class="tab" data-tab="chart">音表連播</button>
   </div>
 
   <!-- 鼓勵 / 挑戰 HUD -->
   <div class="hud">
     <span class="hud-score" id="hudLeft">⭐ 積分 0｜今日 0/50</span>
     <span class="hud-combo" id="hudMid">🔥 連對 0</span>
-    <span class="hud-challenge" id="hudRight">鼓勵模式</span>
+    <span class="hud-mode" id="hudRight">🌟 鼓勵模式</span>
   </div>
 
-  <!-- 折疊控制中心（勾選固定、字數、自動切換、挑戰模式） -->
+  <!-- 共用設定折疊面板（勾選固定、自動切換、挑戰模式、假名分組與行別） -->
   <div class="panel">
     <div class="panel-head" id="panelToggle">
-      <span id="summaryText">範圍：ア・カ・サ行｜1字｜手動</span>
+      <span id="summaryText">載入參數中...</span>
       <span>🎛️ 設定展開/收合</span>
     </div>
     <div id="panelBody" class="hidden">
-      <!-- 勾選固定模式 -->
-      <div class="ctrl-section">
-        <span class="ctrl-label">固定顯示與行為（勾選即鎖定）</span>
+      <div class="ctrl-sec">
+        <span class="ctrl-lbl">勾選固定模式（鎖定不跑掉）</span>
         <div class="check-grid">
           <label class="chk-item"><input type="checkbox" id="chkAutoSpeak" checked> 固定自動發音</label>
           <label class="chk-item"><input type="checkbox" id="chkShowRomaji" checked> 固定顯示讀音</label>
@@ -270,31 +270,24 @@
         </div>
       </div>
 
-      <!-- 1-5 字數與自動切換速度 -->
-      <div class="ctrl-section">
-        <span class="ctrl-label">出題字數（1～5字）</span>
+      <div class="ctrl-sec">
+        <span class="ctrl-lbl">假名出題字數（聽音選字／假名口說用）</span>
         <div class="chip-row" id="lenChips">
           <button class="btn-sm active" data-len="1">1字</button>
           <button class="btn-sm" data-len="2">2字</button>
           <button class="btn-sm" data-len="3">3字</button>
           <button class="btn-sm" data-len="4">4字</button>
           <button class="btn-sm" data-len="5">5字</button>
-          <button class="btn-sm" data-len="word">外來語</button>
         </div>
       </div>
 
-      <div class="ctrl-section">
-        <span class="ctrl-label">自動切換節奏</span>
-        <div class="chip-row" id="autoChips">
-          <button class="btn-sm active" data-auto="0">關閉(手動)</button>
-          <button class="btn-sm" data-auto="4500">慢(4.5秒)</button>
-          <button class="btn-sm" data-auto="2800">中(2.8秒)</button>
-          <button class="btn-sm" data-auto="1600">快(1.6秒)</button>
-        </div>
+      <div class="ctrl-sec">
+        <span class="ctrl-lbl">自動切換節奏（超時未選會先亮正解並播音再換題）</span>
+        <div class="chip-row" id="autoChips"></div>
       </div>
 
-      <div class="ctrl-section">
-        <span class="ctrl-label">計分與挑戰模式</span>
+      <div class="ctrl-sec">
+        <span class="ctrl-lbl">計分與挑戰模式</span>
         <div class="chip-row" id="gameChips">
           <button class="btn-sm active" data-game="encourage">🌟 鼓勵模式</button>
           <button class="btn-sm" data-game="sprint60">⏱ 60秒衝刺</button>
@@ -302,13 +295,14 @@
         </div>
       </div>
 
-      <div class="ctrl-section">
-        <span class="ctrl-label">行別勾選（出題範圍）</span>
+      <div class="ctrl-sec">
+        <span class="ctrl-lbl">假名分組與行別篩選（由 01_假名音表 自動產生）</span>
+        <div class="chip-row" id="groupFilterChips"></div>
         <div class="row-pills" id="rowPills"></div>
         <div class="chip-row" style="margin-top:6px;">
-          <button class="btn-sm" id="btnRows3">前三行</button>
-          <button class="btn-sm" id="btnRowsAll">全選10行</button>
-          <button class="btn-sm" id="btnRowsOne">只留ア行</button>
+          <button class="btn-sm" id="btnRows3">清音前三行</button>
+          <button class="btn-sm" id="btnRowsSeion">全部清音</button>
+          <button class="btn-sm" id="btnRowsAll">全選全部</button>
         </div>
       </div>
     </div>
@@ -318,7 +312,7 @@
   <div class="stage" id="viewQuiz">
     <div class="card">
       <div class="auto-bar-wrap"><div class="auto-bar" id="quizAutoBar"></div></div>
-      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
+      <div class="meta-row">
         <span id="quizMeta">第 1 題</span>
         <span id="quizReact">反應 -- ms</span>
       </div>
@@ -337,37 +331,103 @@
     </div>
   </div>
 
-  <!-- ==================== 分頁 2：口說／聽音辨識 ==================== -->
+  <!-- ==================== 分頁 2：WP 實戰（英日馬名／血統／漢字／對話） ==================== -->
+  <div class="stage hidden" id="viewWp">
+    <div class="panel" style="padding:7px 9px;">
+      <div class="chip-row" id="wpDirChips">
+        <button class="btn-sm active" data-wpdir="jp2en">日文➔英/中</button>
+        <button class="btn-sm" data-wpdir="en2jp">英/中➔日文</button>
+        <button class="btn-sm" data-wpdir="card">字卡自讀</button>
+        <button class="btn-sm" id="btnWpFilterToggle" style="margin-left:auto;">篩選詞庫 ▾</button>
+      </div>
+      <div id="wpFilterBody" class="hidden">
+        <div class="ctrl-sec">
+          <span class="ctrl-lbl">文字型態</span>
+          <div class="chip-row" id="wpScriptChips"></div>
+        </div>
+        <div class="ctrl-sec">
+          <span class="ctrl-lbl">字長階梯</span>
+          <div class="chip-row" id="wpLenChips">
+            <button class="btn-sm active" data-wplen="all">全部字長</button>
+            <button class="btn-sm" data-wplen="short">短(2-4)</button>
+            <button class="btn-sm" data-wplen="mid">中(5-7)</button>
+            <button class="btn-sm" data-wplen="long">長(8+)</button>
+          </div>
+        </div>
+        <div class="ctrl-sec">
+          <span class="ctrl-lbl">WP10 主題分類（可複選）</span>
+          <div class="chip-row" id="wpCatChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="auto-bar-wrap"><div class="auto-bar" id="wpAutoBar"></div></div>
+      <div class="meta-row">
+        <span id="wpMeta">WP 實戰</span>
+        <button class="btn-sm warn" id="btnWpSeg">🔪 拆字</button>
+      </div>
+      <div class="big-kana" id="wpPrompt">---</div>
+      <div class="hint-line" id="wpHint"></div>
+      <div id="wpCardControls" class="chip-row hidden" style="justify-content:center; margin-top:8px;">
+        <button class="btn-sm active" id="btnWpCardReveal">👁 顯示完整意義與註記</button>
+        <button class="btn-sm ok" id="btnWpCardKnow">⚡ 秒認</button>
+        <button class="btn-sm warn" id="btnWpCardFix">❌ 記進修正</button>
+      </div>
+      <div class="note-box hidden" id="wpNoteBox"></div>
+    </div>
+
+    <div class="feedback" id="wpFeedback"></div>
+    <div class="options-grid" id="wpOptions"></div>
+
+    <div class="nav-bar">
+      <button class="nav-btn" id="btnWpPrev">◀ 上一題</button>
+      <button class="nav-btn" id="btnWpReplay">🔊 播音</button>
+      <button class="nav-btn skip" id="btnWpSkip">⏭ 跳過</button>
+      <button class="nav-btn primary" id="btnWpNext">下一題 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== 分頁 3：口說辨識（免手點＋即時搶答＋白名單） ==================== -->
   <div class="stage hidden" id="viewSpeech">
     <div class="card">
       <div class="auto-bar-wrap"><div class="auto-bar" id="speechAutoBar"></div></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted);">
-        <span id="speechMeta">口說辨識練習</span>
-        <label style="display:inline-flex; align-items:center; gap:4px; color:var(--accent);">
-          <input type="checkbox" id="chkVoiceAutoNext" checked> 唸對自動下一題
-        </label>
+      <div class="meta-row">
+        <div class="chip-row" id="spSrcChips">
+          <button class="btn-sm active" data-spsrc="wp">練 WP 詞庫</button>
+          <button class="btn-sm" data-spsrc="kana">練假名(1-5字)</button>
+        </div>
+        <button class="btn-sm warn" id="btnSpSeg">🔪 拆字</button>
+      </div>
+
+      <div class="check-grid" style="justify-content:center; margin-top:8px;">
+        <label class="chk-item"><input type="checkbox" id="chkHandsFree"> 🎙️ 免手點自動連續收音</label>
+        <label class="chk-item"><input type="checkbox" id="chkShadowMode"> 🔊 先聽範音再跟讀</label>
+        <label class="chk-item"><input type="checkbox" id="chkVoiceAutoNext" checked> ⚡ 唸對極速切題</label>
       </div>
 
       <div class="big-kana" id="speechKana">---</div>
-      <div class="sub-meaning" id="speechMeaning"></div>
+      <div class="sub-line" id="speechMeaning"></div>
       <div class="hint-line" id="speechHint"></div>
 
-      <button class="mic-btn" id="btnMic" title="按一下開始唸出日文">🎤</button>
-      <div style="font-size:12px; color:var(--muted);" id="micStatus">點麥克風直接唸出來（Android Chrome 支援）</div>
+      <button class="mic-btn" id="btnMic" aria-label="開始或停止語音辨識">🎤</button>
+      <div class="live-sub" id="speechLive"></div>
+      <div style="font-size:12px; color:var(--muted);" id="micStatus">點一次 🎤 開始收音（開啟免手點後會自動連續辨識）</div>
 
       <div class="slider-row">
         <span>合格門檻</span>
         <input type="range" id="simSlider" min="50" max="95" step="5" value="65">
         <strong id="simVal" style="color:#d8b4fe; min-width:36px;">65%</strong>
       </div>
-      <div class="chip-row" style="justify-content:center; margin-top:6px;">
+      <div class="chip-row" style="justify-content:center; margin-top:5px;" id="simPresets">
         <button class="btn-sm" data-sim="60">寬鬆60%</button>
         <button class="btn-sm active" data-sim="65">舒適65%</button>
         <button class="btn-sm" data-sim="75">標準75%</button>
         <button class="btn-sm" data-sim="90">嚴格90%</button>
       </div>
 
-      <div class="speech-box" id="speechResult">等待辨識結果...（建議先試 2～3 字或外來語，單字亦已加入漢字同音容錯）</div>
+      <div class="speech-box" id="speechResult">支援即時搶答！唸單一片假名若太短被引擎濾掉，可試著拉長音（如「ソー」）或點下方「＋這算對」加入個人白名單。</div>
+      <div class="alt-list" id="speechAlts"></div>
     </div>
 
     <div class="nav-bar">
@@ -378,45 +438,58 @@
     </div>
   </div>
 
-  <!-- ==================== 分頁 3：錯題與跳過逐一修正 ==================== -->
+  <!-- ==================== 分頁 4：錯題／跳過／超時 逐一修正 ==================== -->
   <div class="stage hidden" id="viewFix">
     <div class="card" style="text-align:left;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:14px;">🎯 待修正清單（連對 2 次即移出）</strong>
-        <button class="btn-sm" id="btnFixModeToggle">切換：聽音選字</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="font-size:13px;" id="fixHeaderTitle">🎯 待修正清單（連對 2 次移出）</strong>
+        <button class="btn-sm" id="btnFixModeToggle">切換：選答修正</button>
       </div>
       <div class="fix-chips" id="fixListChips"></div>
     </div>
 
-    <div id="fixEmptyBox" class="card hidden" style="padding:32px 16px;">
+    <div id="fixEmptyBox" class="card hidden" style="padding:32px 14px;">
       <div style="font-size:36px;">🎉</div>
-      <div style="font-weight:700; margin-top:8px;">目前沒有待修正項目！</div>
-      <div style="font-size:13px; color:var(--muted); margin-top:4px;">練習時只要選錯或按「跳過」，系統就會自動記在這裡讓你逐一擊破。</div>
+      <div style="font-weight:700; margin-top:8px;">待修正清單已全部清零！</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:4px;">練習時只要選錯、超時或按跳過，都會自動收入這裡逐一修正。</div>
     </div>
 
-    <div id="fixPracticeArea" style="display:flex; flex-direction:column; gap:10px; flex:1;">
+    <div id="fixPracticeArea" style="display:flex; flex-direction:column; gap:8px; flex:1;">
       <div class="card">
         <div style="font-size:12px; color:var(--warn);" id="fixItemProgress">進度：0 / 2</div>
         <button class="audio-circle" id="btnFixPlay">🔊</button>
         <div class="big-kana hidden" id="fixBigKana">---</div>
+        <div class="sub-line" id="fixMeaning"></div>
         <div class="hint-line" id="fixHint"></div>
         <button class="mic-btn hidden" id="btnFixMic">🎤</button>
-        <div class="speech-box hidden" id="fixSpeechBox">點麥克風唸出上方片假名修正</div>
+        <div class="speech-box hidden" id="fixSpeechBox">點麥克風唸出上方項目修正</div>
       </div>
       <div class="feedback" id="fixFeedback"></div>
       <div class="options-grid" id="fixOptions"></div>
     </div>
   </div>
 
-  <!-- ==================== 分頁 4：基本五十音互動熱力表 ==================== -->
+  <!-- ==================== 分頁 5：91 音熱力表＋自選多行循環自動朗讀 ==================== -->
   <div class="stage hidden" id="viewChart">
-    <div class="chart-detail">
-      <div>
-        <div style="font-size:24px; font-weight:800;" id="cdMain">點任一字發音</div>
-        <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="cdTip">點左側「▶ 行名」可依序朗讀整行；顏色代表熟練度（紅需加強／黃尚可／綠秒殺）</div>
+    <div class="chart-banner">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="font-size:22px; font-weight:800;" id="cdMain">點單字發音，或勾選行別循環連播</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="cdTip">熱力底色：🔴常錯/偏慢 ｜ 🟡待加快 ｜ 🟢秒殺反射</div>
+        </div>
       </div>
-      <button class="btn-sm active" id="btnChartStop" style="white-space:nowrap;">⏹ 停止連播</button>
+      <div class="chip-row">
+        <button class="btn-sm ok" id="btnChartLoop">🔁 循環自動朗讀</button>
+        <button class="btn-sm warn" id="btnChartStop">⏹ 停止</button>
+        <label class="chk-item" style="padding:4px 7px;"><input type="checkbox" id="chkChartShuffle"> 🔀 隨機順序</label>
+      </div>
+      <div class="chip-row">
+        <button class="btn-sm" id="btnChartSelGroup">全選本組</button>
+        <button class="btn-sm" id="btnChartSelAll">全選全部</button>
+        <button class="btn-sm" id="btnChartSelClear">清空勾選</button>
+      </div>
     </div>
+    <div class="chip-row" id="chartGroupChips"></div>
     <div class="chart-grid" id="chartGrid"></div>
   </div>
 </div>
@@ -425,16 +498,16 @@
 <div class="modal-bg hidden" id="settingsModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>⚙️ Google Apps Script API 連線設定</strong>
+      <strong>⚙️ Google Apps Script V3 連線設定</strong>
       <button class="btn-sm" id="btnCloseModal">✕</button>
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.5;">
-      貼上你的 Apps Script 部署網址（結尾為 <code>/exec</code>），即可同步 Google Sheets 字庫、弱點紀錄、挑戰高分與 Google Cloud Neural2 真人語音。留空則以本機離線模式運作。
+      貼上你的 Apps Script 部署網址（結尾 <code>/exec</code>）。V3 會從 Google Sheets 的 6 張參數表載入全部 91 假名、279 筆 WP 實戰詞庫、語音白名單與系統參數，並自動快取在手機本機。
     </div>
     <input type="url" id="inpApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <div style="display:flex; gap:8px;">
-      <button class="btn-sm active" id="btnSaveApi" style="flex:1; padding:10px;">儲存並重新載入字庫</button>
-      <button class="btn-sm" id="btnTestSoundModal" style="padding:10px;">🔊 測試發音</button>
+      <button class="btn-sm active" id="btnSaveApi" style="flex:1; padding:10px;">儲存並重新同步 6 張參數表</button>
+      <button class="btn-sm" id="btnTestSoundModal" style="padding:10px;">🔊 試聽</button>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn-sm warn" id="btnClearFix" style="flex:1;">清空待修正清單</button>
@@ -446,154 +519,184 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ==================== 1. 內建完整 46 片假名與預設詞庫（離線即可跑） ====================
-const SPEEDS = [0.4, 0.5, 0.65, 0.75, 0.85, 1.0];
-const ALL_ROWS = ['ア行','カ行','サ行','タ行','ナ行','ハ行','マ行','ヤ行','ラ行','ワ行'];
-const CHART_LAYOUT = [
-  ['ア行', ['ア','イ','ウ','エ','オ']],
-  ['カ行', ['カ','キ','ク','ケ','コ']],
-  ['サ行', ['サ','シ','ス','セ','ソ']],
-  ['タ行', ['タ','チ','ツ','テ','ト']],
-  ['ナ行', ['ナ','ニ','ヌ','ネ','ノ']],
-  ['ハ行', ['ハ','ヒ','フ','ヘ','ホ']],
-  ['マ行', ['マ','ミ','ム','メ','モ']],
-  ['ヤ行', ['ヤ','','ユ','','ヨ']],
-  ['ラ行', ['ラ','リ','ル','レ','ロ']],
-  ['ワ行', ['ワ','','ヲ','','ン']]
+// ==================== 1. 內建最小備援字庫（未連 API 時也能立即使用） ====================
+const FALLBACK_KANA = [
+  {group:'清音',row:'ア行',col:1,kana:'ア',romaji:'a',zhHint:'阿',hiragana:'あ',confusables:['マ','ヤ'],tip:'像斧頭或「了」',ttsText:'あ'},
+  {group:'清音',row:'ア行',col:2,kana:'イ',romaji:'i',zhHint:'衣',hiragana:'い',confusables:['ト','ヒ'],tip:'像單人旁「亻」',ttsText:'い'},
+  {group:'清音',row:'ア行',col:3,kana:'ウ',romaji:'u',zhHint:'烏',hiragana:'う',confusables:['ワ','ク','フ'],tip:'像寶蓋頭「宀」',ttsText:'う'},
+  {group:'清音',row:'ア行',col:4,kana:'エ',romaji:'e',zhHint:'欸',hiragana:'え',confusables:['ユ','コ'],tip:'就是「工」',ttsText:'え'},
+  {group:'清音',row:'ア行',col:5,kana:'オ',romaji:'o',zhHint:'歐',hiragana:'お',confusables:['ホ','チ'],tip:'像「才」字',ttsText:'お'},
+  {group:'清音',row:'カ行',col:1,kana:'カ',romaji:'ka',zhHint:'卡',hiragana:'か',confusables:['ク','ヤ'],tip:'就是「力」',ttsText:'か'},
+  {group:'清音',row:'カ行',col:2,kana:'キ',romaji:'ki',zhHint:'基',hiragana:'き',confusables:['チ','テ'],tip:'像鑰匙(Key)',ttsText:'き'},
+  {group:'清音',row:'カ行',col:3,kana:'ク',romaji:'ku',zhHint:'哭',hiragana:'く',confusables:['タ','ケ','ワ'],tip:'像夕少一點',ttsText:'く'},
+  {group:'清音',row:'カ行',col:4,kana:'ケ',romaji:'ke',zhHint:'K',hiragana:'け',confusables:['ク','タ','テ'],tip:'像竹左半邊',ttsText:'け'},
+  {group:'清音',row:'カ行',col:5,kana:'コ',romaji:'ko',zhHint:'扣',hiragana:'こ',confusables:['ユ','ヨ','ロ'],tip:'開口朝左ㄇ',ttsText:'こ'},
+  {group:'清音',row:'サ行',col:1,kana:'サ',romaji:'sa',zhHint:'沙',hiragana:'さ',confusables:['セ','ナ'],tip:'像草字頭艹',ttsText:'さ'},
+  {group:'清音',row:'サ行',col:2,kana:'シ',romaji:'shi',zhHint:'西',hiragana:'し',confusables:['ツ','ソ','ン'],tip:'兩點偏橫排、下往上勾',ttsText:'し'},
+  {group:'清音',row:'サ行',col:3,kana:'ス',romaji:'su',zhHint:'蘇',hiragana:'す',confusables:['ヌ','フ'],tip:'像跑步跨步',ttsText:'す'},
+  {group:'清音',row:'サ行',col:4,kana:'セ',romaji:'se',zhHint:'塞',hiragana:'せ',confusables:['サ','ヒ'],tip:'像世字簡化',ttsText:'せ'},
+  {group:'清音',row:'サ行',col:5,kana:'ソ',romaji:'so',zhHint:'搜',hiragana:'そ',confusables:['ン','ツ','シ'],tip:'一點偏直、上往下撇',ttsText:'そ'}
 ];
 
-const DEFAULT_KANA = [
-  {kana:'ア',row:'ア行',romaji:'a',zhHint:'阿',hiragana:'あ',confusables:['マ','ヤ'],tip:'像斧頭或「了」，上橫折下加撇',ttsText:'あ'},
-  {kana:'イ',row:'ア行',romaji:'i',zhHint:'衣',hiragana:'い',confusables:['ト','ヒ'],tip:'像單人旁「亻」，左撇配直豎',ttsText:'い'},
-  {kana:'ウ',row:'ア行',romaji:'u',zhHint:'烏',hiragana:'う',confusables:['ワ','ク','フ'],tip:'像寶蓋頭「宀」，頂端多一短豎',ttsText:'う'},
-  {kana:'エ',row:'ア行',romaji:'e',zhHint:'欸',hiragana:'え',confusables:['ユ','コ'],tip:'就是中文字「工」',ttsText:'え'},
-  {kana:'オ',row:'ア行',romaji:'o',zhHint:'歐',hiragana:'お',confusables:['ホ','チ'],tip:'像「才」字，十字左下加一撇',ttsText:'お'},
-  {kana:'カ',row:'カ行',romaji:'ka',zhHint:'卡',hiragana:'か',confusables:['ク','ヤ'],tip:'就是「力」字，卡住要用力',ttsText:'か'},
-  {kana:'キ',row:'カ行',romaji:'ki',zhHint:'基',hiragana:'き',confusables:['チ','テ'],tip:'像鑰匙(Key)，兩橫被一斜豎穿過',ttsText:'き'},
-  {kana:'ク',row:'カ行',romaji:'ku',zhHint:'哭',hiragana:'く',confusables:['タ','ケ','ワ'],tip:'像「夕」少了中間那一點，開口向左',ttsText:'く'},
-  {kana:'ケ',row:'カ行',romaji:'ke',zhHint:'K',hiragana:'け',confusables:['ク','タ','テ'],tip:'像竹字左半邊，短撇下來接橫撇',ttsText:'け'},
-  {kana:'コ',row:'カ行',romaji:'ko',zhHint:'扣',hiragana:'こ',confusables:['ユ','ヨ','ロ'],tip:'倒過來的ㄇ（開口朝左）',ttsText:'こ'},
-  {kana:'サ',row:'サ行',romaji:'sa',zhHint:'沙',hiragana:'さ',confusables:['セ','ナ','チ'],tip:'像草字頭「艹」，右豎較長往左彎',ttsText:'さ'},
-  {kana:'シ',row:'サ行',romaji:'shi',zhHint:'西',hiragana:'し',confusables:['ツ','ソ','ン'],tip:'兩點偏橫排（三點水），最後由下往上勾',ttsText:'し'},
-  {kana:'ス',row:'サ行',romaji:'su',zhHint:'蘇',hiragana:'す',confusables:['ヌ','フ','マ'],tip:'像人跑步跨步，右腳沒穿過左撇',ttsText:'す'},
-  {kana:'セ',row:'サ行',romaji:'se',zhHint:'塞',hiragana:'せ',confusables:['サ','ヒ'],tip:'像「世」字簡化，橫折加Ｌ形',ttsText:'せ'},
-  {kana:'ソ',row:'サ行',romaji:'so',zhHint:'搜',hiragana:'そ',confusables:['ン','ツ','シ'],tip:'一點偏直立，長筆從右上往左下撇',ttsText:'そ'},
-  {kana:'タ',row:'タ行',romaji:'ta',zhHint:'塔',hiragana:'た',confusables:['ク','ケ','ヌ'],tip:'就是「夕」字，比ク中間多一點',ttsText:'た'},
-  {kana:'チ',row:'タ行',romaji:'chi',zhHint:'七',hiragana:'ち',confusables:['テ','キ','サ'],tip:'就是中文字「千」，底下微彎',ttsText:'ち'},
-  {kana:'ツ',row:'タ行',romaji:'tsu',zhHint:'次',hiragana:'つ',confusables:['シ','ソ','ン'],tip:'兩點偏直排（像川），最後由上往下撇',ttsText:'つ'},
-  {kana:'テ',row:'タ行',romaji:'te',zhHint:'特',hiragana:'て',confusables:['チ','ラ','ケ'],tip:'兩橫下面接一彎撇，上方無撇',ttsText:'て'},
-  {kana:'ト',row:'タ行',romaji:'to',zhHint:'托',hiragana:'と',confusables:['イ','ヒ'],tip:'就是占卜的「卜」',ttsText:'と'},
-  {kana:'ナ',row:'ナ行',romaji:'na',zhHint:'那',hiragana:'な',confusables:['メ','チ','サ'],tip:'像「十」字，直豎下半部向左彎',ttsText:'な'},
-  {kana:'ニ',row:'ナ行',romaji:'ni',zhHint:'尼',hiragana:'に',confusables:['ミ','コ'],tip:'就是中文字「二」（日文二唸 ni）',ttsText:'に'},
-  {kana:'ヌ',row:'ナ行',romaji:'nu',zhHint:'奴',hiragana:'ぬ',confusables:['ス','タ','メ'],tip:'像「又」字，右下那撇穿出打叉',ttsText:'ぬ'},
-  {kana:'ネ',row:'ナ行',romaji:'ne',zhHint:'內',hiragana:'ね',confusables:['ホ','オ'],tip:'像示字旁「礻」',ttsText:'ね'},
-  {kana:'ノ',row:'ナ行',romaji:'no',zhHint:'諾',hiragana:'の',confusables:['ソ','ン','メ'],tip:'最簡單：單純斜斜一撇',ttsText:'の'},
-  {kana:'ハ',row:'ハ行',romaji:'ha',zhHint:'哈',hiragana:'は',confusables:['ル','リ'],tip:'就是中文字「八」，開口笑哈哈',ttsText:'は'},
-  {kana:'ヒ',row:'ハ行',romaji:'hi',zhHint:'希',hiragana:'ひ',confusables:['セ','ト','レ'],tip:'像「匕」首，一橫加Ｌ形',ttsText:'ひ'},
-  {kana:'フ',row:'ハ行',romaji:'fu',zhHint:'夫',hiragana:'ふ',confusables:['ワ','ウ','ク'],tip:'像數字 7，左邊沒有小豎',ttsText:'ふ'},
-  {kana:'ヘ',row:'ハ行',romaji:'he',zhHint:'黑',hiragana:'へ',confusables:['ハ','ノ'],tip:'像小山丘「へ」，平假片假幾乎相同',ttsText:'へ。'},
-  {kana:'ホ',row:'ハ行',romaji:'ho',zhHint:'霍',hiragana:'ほ',confusables:['オ','ネ'],tip:'像「木」字，底下左右各一點不連筆',ttsText:'ほ'},
-  {kana:'マ',row:'マ行',romaji:'ma',zhHint:'馬',hiragana:'ま',confusables:['ム','ア','ス'],tip:'橫撇下來底下點一頓點（像勇字頭）',ttsText:'ま'},
-  {kana:'ミ',row:'マ行',romaji:'mi',zhHint:'米',hiragana:'み',confusables:['ニ','シ'],tip:'三條斜橫線（三＝mi）',ttsText:'み'},
-  {kana:'ム',row:'マ行',romaji:'mu',zhHint:'木',hiragana:'む',confusables:['マ','ヌ'],tip:'像私人的「厶」，三角形少左上封口',ttsText:'む'},
-  {kana:'メ',row:'マ行',romaji:'me',zhHint:'咩',hiragana:'め',confusables:['ナ','ヌ','ノ'],tip:'一長撇中間被一短點打叉（像 X）',ttsText:'め'},
-  {kana:'モ',row:'マ行',romaji:'mo',zhHint:'莫',hiragana:'も',confusables:['キ','テ'],tip:'兩橫加一豎折勾向右（像毛字變形）',ttsText:'も'},
-  {kana:'ヤ',row:'ヤ行',romaji:'ya',zhHint:'呀',hiragana:'や',confusables:['カ','セ'],tip:'像「也」字簡化，斜折配一長撇',ttsText:'や'},
-  {kana:'ユ',row:'ヤ行',romaji:'yu',zhHint:'優',hiragana:'ゆ',confusables:['コ','ヨ','エ'],tip:'底橫比コ長且突出右邊（像由字底）',ttsText:'ゆ'},
-  {kana:'ヨ',row:'ヤ行',romaji:'yo',zhHint:'唷',hiragana:'よ',confusables:['コ','ユ','エ'],tip:'像向左開口的「E」（三條橫線）',ttsText:'よ'},
-  {kana:'ラ',row:'ラ行',romaji:'ra',zhHint:'拉',hiragana:'ら',confusables:['フ','テ','ワ'],tip:'上面一橫＋下面一個フ',ttsText:'ら'},
-  {kana:'リ',row:'ラ行',romaji:'ri',zhHint:'里',hiragana:'り',confusables:['ソ','ル','ハ'],tip:'像立刀旁「刂」，左短直右長彎撇',ttsText:'り'},
-  {kana:'ル',row:'ラ行',romaji:'ru',zhHint:'魯',hiragana:'る',confusables:['レ','ハ','リ'],tip:'像兒子的「儿」，左撇右勾',ttsText:'る'},
-  {kana:'レ',row:'ラ行',romaji:'re',zhHint:'雷',hiragana:'れ',confusables:['ル','ヒ'],tip:'只有ル的右半邊，一豎往上勾',ttsText:'れ'},
-  {kana:'ロ',row:'ラ行',romaji:'ro',zhHint:'羅',hiragana:'ろ',confusables:['コ','ヨ'],tip:'四邊封閉的「口」字',ttsText:'ろ'},
-  {kana:'ワ',row:'ワ行',romaji:'wa',zhHint:'哇',hiragana:'わ',confusables:['ウ','フ','ク'],tip:'像ウ少了頭頂那一點，左短豎接橫撇',ttsText:'わ'},
-  {kana:'ヲ',row:'ワ行',romaji:'wo',zhHint:'喔',hiragana:'を',confusables:['ラ','フ','テ'],tip:'兩橫接一撇（像ラ多穿一橫）',ttsText:'を。'},
-  {kana:'ン',row:'ワ行',romaji:'n',zhHint:'恩',hiragana:'ん',confusables:['ソ','シ','ツ'],tip:'一點偏平，長筆由左下往右上勾',ttsText:'ん。'}
+const FALLBACK_WP = [
+  {category:'名馬圖鑑',scriptType:'純片假名',jp:'トキノミノル',seg:'トキノ ／ ミノル',reading:'ときのみのる',romaji:'tokino-minoru',meaning:'Tokino Minoru / 時之實',note:'開山始祖・ザテトラーク系',ttsText:'トキノミノル'},
+  {category:'名馬圖鑑',scriptType:'純片假名',jp:'セクレタリアト',seg:'セクレタリアト',reading:'せくれたりあと',romaji:'sekuretariato',meaning:'Secretariat / 秘書處',note:'雙速因子＋SP系',ttsText:'セクレタリアト'},
+  {category:'血統系統',scriptType:'純片假名',jp:'ネヴァーセイダイ',seg:'ネヴァー ／ セイ ／ ダイ',reading:'ねゔぁーせいだい',romaji:'neva-sei-dai',meaning:'Never Say Die（子・SP）',note:'SP系經典系統',ttsText:'ネヴァーセイダイ'},
+  {category:'能力與特性',scriptType:'漢字',jp:'芝',seg:'芝',reading:'しば',romaji:'shiba',meaning:'草地賽道（Turf）',note:'【防誤解】不是芝麻！日文芝生＝草皮',ttsText:'芝'},
+  {category:'配種與介面',scriptType:'漢字',jp:'仔出し',seg:'仔出し',reading:'こだし',romaji:'kodashi',meaning:'隱藏繁殖品質（1～10）',note:'【防誤解】不是生幾胎！是隱藏遺傳素質',ttsText:'仔出し'}
 ];
 
-const DEFAULT_WORDS = [
-  {word:'アイス',meaning:'冰淇淋',romaji:'a-i-su',category:'飲食'},
-  {word:'カメラ',meaning:'相機',romaji:'ka-me-ra',category:'日常'},
-  {word:'テスト',meaning:'測驗',romaji:'te-su-to',category:'日常'},
-  {word:'トマト',meaning:'番茄',romaji:'to-ma-to',category:'飲食'},
-  {word:'ネコ',meaning:'貓咪',romaji:'ne-ko',category:'動物'},
-  {word:'ホテル',meaning:'飯店',romaji:'ho-te-ru',category:'旅遊'},
-  {word:'ミルク',meaning:'牛奶',romaji:'mi-ru-ku',category:'飲食'},
-  {word:'ハナ',meaning:'花朵',romaji:'ha-na',category:'自然'},
-  {word:'サクラ',meaning:'櫻花',romaji:'sa-ku-ra',category:'自然'},
-  {word:'ヒカリ',meaning:'光芒',romaji:'hi-ka-ri',category:'自然'},
-  {word:'ミナミ',meaning:'南方',romaji:'mi-na-mi',category:'方位'},
-  {word:'ワイン',meaning:'紅酒',romaji:'wa-i-n',category:'飲食'}
-];
+const DEFAULT_CFG = {
+  SPEEDS: '0.4,0.5,0.65,0.75,0.85,1.0',
+  AUTO_MS_SLOW: '4500',
+  AUTO_MS_MED: '2800',
+  AUTO_MS_FAST: '1600',
+  CORRECT_NEXT_MS: '450',
+  TIMEOUT_REVEAL_MS: '2000',
+  CHART_LOOP_GAP_MS: '550',
+  VOICE_COOLDOWN_MS: '300',
+  SIM_THRESHOLD_DEFAULT: '65',
+  LOOSE_RULES: 'tsu=su,shi=si,chi=ti,fu=hu,wo=o,l=r,v=b,ou=o,ei=e',
+  DAILY_GOAL: '50',
+  FIX_STREAK_TO_CLEAR: '2',
+  DDA_FAST_MS: '1300',
+  DDA_SLOW_MS: '2800'
+};
 
-// ==================== 2. 系統狀態 ====================
+// ==================== 2. 系統全域狀態 ====================
 const state = {
   apiUrl: localStorage.getItem('kk_api_url') || '',
   hasCloudTTS: false,
-  kanaList: DEFAULT_KANA.slice(),
+  kanaList: FALLBACK_KANA.slice(),
   kanaByChar: {},
-  wordList: DEFAULT_WORDS.slice(),
-  statsMap: JSON.parse(localStorage.getItem('kk_stats_local') || '{}'),
-  fixQueue: JSON.parse(localStorage.getItem('kk_fix_queue') || '{}'), // { "シ": { streak:0, type:"quiz" } }
+  wpList: FALLBACK_WP.slice(),
+  wpByJp: {},
+  statsMap: JSON.parse(localStorage.getItem('kk_stats_v3') || '{}'),
+  whitelistMap: {},
+  config: Object.assign({}, DEFAULT_CFG),
+  speeds: [0.4, 0.5, 0.65, 0.75, 0.85, 1.0],
+  loosePairs: [],
+  fixQueue: JSON.parse(localStorage.getItem('kk_fix_v3') || '{}'),
   pendingBatch: {},
   pendingCount: 0,
   bestScores: { sprint60: 0, survival3: 0 },
 
-  tab: 'quiz',          // quiz | speech | fix | chart
-  fixSubMode: 'quiz',   // quiz | speech
+  tab: 'quiz',          // quiz | wp | speech | fix | chart
+  activeGroup: '清音',
   selectedRows: ['ア行', 'カ行', 'サ行'],
-  charLen: '1',         // '1'..'5' | 'word'
-  speedIdx: 4,          // SPEEDS[4] = 0.85
-  autoMs: 0,            // 0 | 4500 | 2800 | 1600
-  gameMode: 'encourage',// encourage | sprint60 | survival3
-  simThreshold: 65,
+  charLen: 1,
+  speedIdx: 4,
+  autoMs: 0,
+  gameMode: 'encourage',
 
-  // 勾選固定模式
+  // WP 實戰篩選狀態
+  wpDir: 'jp2en',       // jp2en | en2jp | card
+  wpScriptTypes: ['純片假名'], // 預設先聚焦純片假名，隨時可點開漢字與對話
+  wpCategories: [],     // 空陣列代表全部
+  wpLenFilter: 'all',
+  wpShowSeg: false,
+
+  // 口說狀態
+  spSource: 'wp',       // wp | kana
+  spShowSeg: false,
+  handsFree: false,
+  shadowMode: false,
+  voiceAutoNext: true,
+  simThreshold: 65,
+  lastSpeechAlts: [],
+  lastSpeechTarget: '',
+  speechAcceptedCur: false,
+
+  // 固定勾選
   autoSpeak: true,
   showRomaji: true,
   showZh: true,
   showHira: false,
   ddaEnabled: true,
-  voiceAutoNext: true,
 
-  // 計分與挑戰狀態
+  // 計分與挑戰
   score: 0,
-  dailyCount: Number(localStorage.getItem('kk_daily_count') || 0),
+  dailyCount: Number(localStorage.getItem('kk_daily_v3') || 0),
   streak: 0,
   maxStreak: 0,
-  recentResults: [],    // DDA 最近 5 題紀錄 { ok, ms }
+  recentResults: [],
   challengeActive: false,
   challengeTimer: null,
   challengeLeftSec: 60,
   challengeLives: 3,
   challengeCorrect: 0,
 
-  // 歷史堆疊（支援前後鍵）
+  // 歷史堆疊（前後鍵）
   quizHistory: [], quizIdx: -1, quizAnswered: false, qStartTime: 0,
-  speechHistory: [], speechIdx: -1,
-  currentFixItem: null, fixAnswered: false,
+  wpHistory: [], wpIdx: -1, wpAnswered: false,
+  spHistory: [], spIdx: -1,
+  fixSubMode: 'quiz', currentFix: null, fixAnswered: false,
 
-  // 音訊與自動輪播計時器
+  // 音表循環朗讀
+  chartGroup: '清音',
+  chartCheckedRows: ['ア行', 'カ行', 'サ行'],
+  chartShuffle: false,
+  chartLooping: false,
+  chartAbortToken: 0,
+
+  // 音訊與計時器
   jaVoice: null,
   audioCache: new Map(),
   globalAudio: new Audio(),
   autoTimer: null,
   autoBarTimer: null,
-  rowPlayAbort: false,
   recognition: null,
-  isRecording: false
+  isRecording: false,
+  handsFreeRestartTimer: null
 };
 
-// ==================== 3. 偏好存取與初始化工具 ====================
-function rebuildMap() {
+// ==================== 3. 參數解析與本機快取 ====================
+function cfgNum(key, fallback) {
+  const v = Number(state.config[key]);
+  return Number.isFinite(v) && v > 0 ? v : fallback;
+}
+
+function applyConfigParams() {
+  const sp = String(state.config.SPEEDS || DEFAULT_CFG.SPEEDS)
+    .split(',').map(x => Number(x.trim())).filter(x => x >= 0.3 && x <= 2.0);
+  if (sp.length >= 2) state.speeds = sp;
+  if (state.speedIdx >= state.speeds.length) state.speedIdx = state.speeds.length - 1;
+
+  state.loosePairs = String(state.config.LOOSE_RULES || DEFAULT_CFG.LOOSE_RULES)
+    .split(',').map(pair => pair.split('=').map(s => s.trim().toLowerCase()))
+    .filter(p => p.length === 2 && p[0]);
+
+  renderAutoChips();
+  updateSpeedBtn();
+  document.getElementById('fixHeaderTitle').textContent =
+    '🎯 待修正清單（連對 ' + cfgNum('FIX_STREAK_TO_CLEAR', 2) + ' 次移出）';
+}
+
+function rebuildMaps() {
   state.kanaByChar = {};
   state.kanaList.forEach(k => state.kanaByChar[k.kana] = k);
+  state.wpByJp = {};
+  state.wpList.forEach(w => state.wpByJp[w.jp] = w);
 }
+
+function loadCachedSheetData() {
+  try {
+    const c = JSON.parse(localStorage.getItem('kk_v3_cache') || 'null');
+    if (!c) return;
+    if (Array.isArray(c.kanaList) && c.kanaList.length) state.kanaList = c.kanaList;
+    if (Array.isArray(c.wpList) && c.wpList.length) state.wpList = c.wpList;
+    if (c.whitelistMap) state.whitelistMap = c.whitelistMap;
+    if (c.config) state.config = Object.assign({}, DEFAULT_CFG, c.config);
+    if (c.bestScores) state.bestScores = c.bestScores;
+    if (typeof c.hasCloudTTS === 'boolean') state.hasCloudTTS = c.hasCloudTTS;
+  } catch (e) {}
+}
+
 function loadPrefs() {
   try {
-    const p = JSON.parse(localStorage.getItem('kk_prefs_v2') || '{}');
+    const p = JSON.parse(localStorage.getItem('kk_prefs_v3') || '{}');
     if (Array.isArray(p.selectedRows) && p.selectedRows.length) state.selectedRows = p.selectedRows;
-    if (p.charLen) state.charLen = String(p.charLen);
+    if (typeof p.charLen === 'number') state.charLen = p.charLen;
     if (typeof p.speedIdx === 'number') state.speedIdx = p.speedIdx;
     if (typeof p.autoMs === 'number') state.autoMs = p.autoMs;
     if (typeof p.simThreshold === 'number') state.simThreshold = p.simThreshold;
@@ -603,35 +706,44 @@ function loadPrefs() {
     if (typeof p.showHira === 'boolean') state.showHira = p.showHira;
     if (typeof p.ddaEnabled === 'boolean') state.ddaEnabled = p.ddaEnabled;
     if (typeof p.voiceAutoNext === 'boolean') state.voiceAutoNext = p.voiceAutoNext;
+    if (typeof p.shadowMode === 'boolean') state.shadowMode = p.shadowMode;
+    if (Array.isArray(p.wpScriptTypes) && p.wpScriptTypes.length) state.wpScriptTypes = p.wpScriptTypes;
+    if (Array.isArray(p.wpCategories)) state.wpCategories = p.wpCategories;
+    if (p.wpDir) state.wpDir = p.wpDir;
+    if (p.spSource) state.spSource = p.spSource;
+    if (Array.isArray(p.chartCheckedRows) && p.chartCheckedRows.length) state.chartCheckedRows = p.chartCheckedRows;
   } catch (e) {}
 }
+
 function savePrefs() {
-  localStorage.setItem('kk_prefs_v2', JSON.stringify({
+  localStorage.setItem('kk_prefs_v3', JSON.stringify({
     selectedRows: state.selectedRows, charLen: state.charLen, speedIdx: state.speedIdx,
     autoMs: state.autoMs, simThreshold: state.simThreshold,
     autoSpeak: state.autoSpeak, showRomaji: state.showRomaji, showZh: state.showZh,
-    showHira: state.showHira, ddaEnabled: state.ddaEnabled, voiceAutoNext: state.voiceAutoNext
+    showHira: state.showHira, ddaEnabled: state.ddaEnabled, voiceAutoNext: state.voiceAutoNext,
+    shadowMode: state.shadowMode, wpScriptTypes: state.wpScriptTypes, wpCategories: state.wpCategories,
+    wpDir: state.wpDir, spSource: state.spSource, chartCheckedRows: state.chartCheckedRows
   }));
 }
+
 function saveFixQueue() {
-  localStorage.setItem('kk_fix_queue', JSON.stringify(state.fixQueue));
+  localStorage.setItem('kk_fix_v3', JSON.stringify(state.fixQueue));
   const cnt = Object.keys(state.fixQueue).length;
   const dot = document.getElementById('fixDot');
   dot.textContent = cnt;
   dot.classList.toggle('hidden', cnt === 0);
 }
-function vibrate(pattern) {
-  if (navigator.vibrate) try { navigator.vibrate(pattern); } catch (e) {}
-}
+
+function vibrate(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.style.display = 'none', 2200);
+  toastTimer = setTimeout(() => el.style.display = 'none', 2300);
 }
 
-// ==================== 4. 語音輸出引擎（6級語速＋Cloud TTS＋Android 原生備援） ====================
+// ==================== 4. 語音輸出引擎 ====================
 function initVoices() {
   if (!('speechSynthesis' in window)) return;
   const pick = () => {
@@ -643,28 +755,36 @@ function initVoices() {
   pick();
   window.speechSynthesis.onvoiceschanged = pick;
 }
+
 function updateStatusBadge() {
   const el = document.getElementById('statusBadge');
-  if (state.apiUrl && state.hasCloudTTS) el.textContent = '☁️ 雲端 Neural2 真人音';
-  else if (state.apiUrl) el.textContent = '🟢 已連線試算表（本機語音）';
-  else if (state.jaVoice) el.textContent = '🔊 Android 本機日語就緒';
+  if (state.apiUrl && state.hasCloudTTS) el.textContent = '☁️ V3 雲端 Neural2 真人音';
+  else if (state.apiUrl) el.textContent = '🟢 V3 已同步試算表（' + state.wpList.length + '詞）';
+  else if (state.jaVoice) el.textContent = '🔊 本機日語就緒（離線）';
   else el.textContent = '⚠️ 請檢查手機日語語音包';
 }
-function getTtsPayloadText(str) {
-  if (str.length === 1 && state.kanaByChar[str]) return state.kanaByChar[str].ttsText;
-  return str;
+
+function resolveTtsText(raw) {
+  if (!raw) return '';
+  if (state.wpByJp[raw] && state.wpByJp[raw].ttsText) return state.wpByJp[raw].ttsText;
+  if (state.kanaByChar[raw] && state.kanaByChar[raw].ttsText) return state.kanaByChar[raw].ttsText;
+  return raw;
 }
+
+function stopAllAudio() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  try { state.globalAudio.pause(); } catch (e) {}
+}
+
 async function speakText(rawStr) {
   if (!rawStr) return;
-  const text = getTtsPayloadText(rawStr);
-  const rate = SPEEDS[state.speedIdx];
+  const text = resolveTtsText(rawStr);
+  const rate = state.speeds[state.speedIdx] || 0.85;
   const key = text + '_' + rate.toFixed(2);
 
-  // 1. 記憶體快取
   if (state.audioCache.has(key)) {
     return playAudioUri_(state.audioCache.get(key), text, rate);
   }
-  // 2. 雲端 Google Cloud TTS（若後端已開通）
   if (state.apiUrl && state.hasCloudTTS) {
     try {
       const res = await fetch(state.apiUrl, {
@@ -680,56 +800,49 @@ async function speakText(rawStr) {
       }
     } catch (e) {}
   }
-  // 3. Android 原生備援
   return speakNative_(text, rate);
 }
+
 function playAudioUri_(uri, fallbackText, rate) {
   return new Promise(resolve => {
-    state.globalAudio.pause();
+    stopAllAudio();
     state.globalAudio.src = uri;
     state.globalAudio.onended = () => resolve();
     state.globalAudio.onerror = () => speakNative_(fallbackText, rate).then(resolve);
     state.globalAudio.play().catch(() => speakNative_(fallbackText, rate).then(resolve));
   });
 }
+
 function speakNative_(text, rate) {
   return new Promise(resolve => {
     if (!('speechSynthesis' in window)) return resolve();
     window.speechSynthesis.cancel();
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
     setTimeout(() => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
       u.rate = rate;
       if (state.jaVoice) u.voice = state.jaVoice;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
+      u.onend = finish;
+      u.onerror = finish;
       window.speechSynthesis.speak(u);
+      // 保護逾時：避免部分 Android 瀏覽器漏觸發 onend 卡住循環朗讀
+      setTimeout(finish, Math.max(1800, Math.round((text.length * 420) / Math.max(0.4, rate))));
     }, 45);
   });
 }
 
-// ==================== 5. 寬鬆語音辨識引擎（辨識優先・非專業精準） ====================
-const KANJI_HOMOPHONES = {
-  '亜':'ア','阿':'ア','胃':'イ','意':'イ','井':'イ','鵜':'ウ','宇':'ウ','絵':'エ','江':'エ','柄':'エ',
-  '尾':'オ','緒':'オ','蚊':'カ','可':'カ','科':'カ','木':'キ','気':'キ','黄':'キ','句':'ク','苦':'ク','九':'ク','9':'ク',
-  '毛':'ケ','家':'ケ','子':'コ','個':'コ','粉':'コ','差':'サ','左':'サ','市':'シ','四':'シ','死':'シ','詩':'シ','4':'シ',
-  '巣':'ス','酢':'ス','素':'ス','背':'セ','瀬':'セ','祖':'ソ','田':'タ','他':'タ','血':'チ','地':'チ','千':'チ',
-  '津':'ツ','都':'ツ','手':'テ','戸':'ト','十':'ト','10':'ト','名':'ナ','菜':'ナ','二':'ニ','煮':'ニ','荷':'ニ','2':'ニ',
-  '沼':'ヌ','根':'ネ','音':'ネ','野':'ノ','歯':'ハ','葉':'ハ','刃':'ハ','日':'ヒ','火':'ヒ','非':'ヒ',
-  '府':'フ','不':'フ','歩':'フ','屁':'ヘ','辺':'ヘ','帆':'ホ','穂':'ホ','間':'マ','魔':'マ','真':'マ',
-  '実':'ミ','見':'ミ','三':'ミ','3':'ミ','無':'ム','夢':'ム','目':'メ','芽':'メ','藻':'モ','喪':'モ',
-  '矢':'ヤ','屋':'ヤ','夜':'ヤ','湯':'ユ','由':'ユ','世':'ヨ','裸':'ラ','利':'リ','理':'リ','里':'リ',
-  '留':'ル','流':'ル','例':'レ','礼':'レ','炉':'ロ','路':'ロ','輪':'ワ','和':'ワ','話':'ワ','運':'ン','恩':'ン',
-  '亀':'カメ','猫':'ネコ','花':'ハナ','光':'ヒカリ','梨':'ナシ','桜':'サクラ','南':'ミナミ','虎':'トラ'
-};
-
-const KATA_TO_ROMAJI = {
+// ==================== 5. 寬鬆語音辨識（即時搶答＋白名單＋免手點連刷） ====================
+const KATA_MAP = {
   'キャ':'kya','キュ':'kyu','キョ':'kyo','シャ':'sha','シュ':'shu','ショ':'sho',
   'チャ':'cha','チュ':'chu','チョ':'cho','ニャ':'nya','ニュ':'nyu','ニョ':'nyo',
   'ヒャ':'hya','ヒュ':'hyu','ヒョ':'hyo','ミャ':'mya','ミュ':'myu','ミョ':'myo',
   'リャ':'rya','リュ':'ryu','リョ':'ryo','ギャ':'gya','ギュ':'gyu','ギョ':'gyo',
   'ジャ':'ja','ジュ':'ju','ジョ':'jo','ビャ':'bya','ビュ':'byu','ビョ':'byo',
   'ピャ':'pya','ピュ':'pyu','ピョ':'pyo',
+  'ヴァ':'va','ヴィ':'vi','ヴェ':'ve','ヴォ':'vo','ファ':'fa','フィ':'fi','フェ':'fe','フォ':'fo',
+  'ティ':'ti','ディ':'di','トゥ':'tu','ドゥ':'du','テュ':'tyu','シェ':'she','ジェ':'je','チェ':'che','ウィ':'wi','ウェ':'we','ウォ':'wo',
   'ア':'a','イ':'i','ウ':'u','エ':'e','オ':'o','カ':'ka','キ':'ki','ク':'ku','ケ':'ke','コ':'ko',
   'サ':'sa','シ':'shi','ス':'su','セ':'se','ソ':'so','タ':'ta','チ':'chi','ツ':'tsu','テ':'te','ト':'to',
   'ナ':'na','ニ':'ni','ヌ':'nu','ネ':'ne','ノ':'no','ハ':'ha','ヒ':'hi','フ':'fu','ヘ':'he','ホ':'ho',
@@ -737,43 +850,31 @@ const KATA_TO_ROMAJI = {
   'ラ':'ra','リ':'ri','ル':'ru','レ':'re','ロ':'ro','ワ':'wa','ヲ':'wo','ン':'n',
   'ガ':'ga','ギ':'gi','グ':'gu','ゲ':'ge','ゴ':'go','ザ':'za','ジ':'ji','ズ':'zu','ゼ':'ze','ゾ':'zo',
   'ダ':'da','ヂ':'ji','ヅ':'zu','デ':'de','ド':'do','バ':'ba','ビ':'bi','ブ':'bu','ベ':'be','ボ':'bo',
-  'パ':'pa','ピ':'pi','プ':'pu','ペ':'pe','ポ':'po','ヴァ':'va','ヴィ':'vi','ヴ':'vu','ヴェ':'ve','ヴォ':'vo'
+  'パ':'pa','ピ':'pi','プ':'pu','ペ':'pe','ポ':'po','ヴ':'vu'
 };
 
-function toRomaji(input) {
+function kanaToRomaji(input) {
   if (!input) return '';
-  // 1. 常見單字漢字同音先替換
-  let s = String(input).trim();
-  Object.keys(KANJI_HOMOPHONES).sort((a,b) => b.length - a.length).forEach(k => {
-    if (s.includes(k)) s = s.split(k).join(KANJI_HOMOPHONES[k]);
-  });
-  // 2. 平假名統一轉片假名
-  s = s.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
-  // 3. 轉羅馬拼音
+  let s = String(input).trim()
+    .replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
   let out = '';
   for (let i = 0; i < s.length; i++) {
     const two = s.slice(i, i + 2);
-    if (KATA_TO_ROMAJI[two]) { out += KATA_TO_ROMAJI[two]; i++; continue; }
+    if (KATA_MAP[two]) { out += KATA_MAP[two]; i++; continue; }
     const one = s[i];
     if (one === 'ー' || one === 'ッ') continue;
-    if (KATA_TO_ROMAJI[one]) out += KATA_TO_ROMAJI[one];
+    if (KATA_MAP[one]) out += KATA_MAP[one];
     else if (/[a-zA-Z]/.test(one)) out += one.toLowerCase();
   }
   return out;
 }
 
-function normalizeLooseRomaji(r) {
-  return r.toLowerCase()
-    .replace(/[^a-z]/g, '')
-    .replace(/tsu/g, 'su')
-    .replace(/shi/g, 'si')
-    .replace(/chi/g, 'ti')
-    .replace(/fu/g, 'hu')
-    .replace(/wo/g, 'o')
-    .replace(/l/g, 'r')
-    .replace(/ou/g, 'o')
-    .replace(/ei/g, 'e')
-    .replace(/(.)\1+/g, '$1'); // 忽略拉長音重複字母（如 aa -> a）
+function normalizeLoose(romaji) {
+  let s = String(romaji || '').toLowerCase().replace(/[^a-z]/g, '');
+  state.loosePairs.forEach(([from, to]) => {
+    if (from) s = s.split(from).join(to);
+  });
+  return s.replace(/(.)\1+/g, '$1');
 }
 
 function levenshtein(a, b) {
@@ -783,250 +884,251 @@ function levenshtein(a, b) {
   for (let j = 0; j <= n; j++) dp[0][j] = j;
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
     }
   }
   return dp[m][n];
 }
 
-function evaluateSpeechLoose(alternatives, targetKana) {
-  const targetNorm = normalizeLooseRomaji(toRomaji(targetKana));
-  let best = { score: 0, heard: '', heardRomaji: '', targetRomaji: targetNorm };
+function getTargetRomaji(targetText) {
+  const wp = state.wpByJp[targetText];
+  if (wp) return wp.romaji || kanaToRomaji(wp.reading || wp.jp);
+  return kanaToRomaji(targetText);
+}
 
-  for (const alt of alternatives) {
-    const raw = (alt.transcript || '').trim();
-    const hNorm = normalizeLooseRomaji(toRomaji(raw));
+function checkWhitelistMatch(rawHeard, targetText) {
+  const h = String(rawHeard || '').trim();
+  if (!h) return false;
+  if (h === targetText) return true;
+  const wl = state.whitelistMap[targetText] || [];
+  if (wl.some(x => x && (h === x || (targetText.length === 1 && h.includes(x))))) return true;
+  // 若為漢字詞彙，直接比對假名讀音
+  const wp = state.wpByJp[targetText];
+  if (wp && wp.reading && (h === wp.reading || h.includes(wp.reading))) return true;
+  return false;
+}
+
+function evaluateTranscripts(rawAlts, targetText) {
+  const targetNorm = normalizeLoose(getTargetRomaji(targetText));
+  let best = { score: 0, heard: '', heardRomaji: '', targetRomaji: targetNorm, viaWhitelist: false };
+
+  for (const raw of rawAlts) {
+    const clean = String(raw || '').trim();
+    if (!clean) continue;
+
+    if (checkWhitelistMatch(clean, targetText)) {
+      return { score: 100, heard: clean, heardRomaji: targetNorm, targetRomaji: targetNorm, viaWhitelist: true };
+    }
+
+    // 亦嘗試將單字白名單反向替換成片假名（針對單音或短詞）
+    let mapped = clean;
+    Object.keys(state.whitelistMap).forEach(k => {
+      if (k.length === 1) {
+        (state.whitelistMap[k] || []).forEach(alias => {
+          if (alias && alias.length === 1 && mapped.includes(alias)) {
+            mapped = mapped.split(alias).join(k);
+          }
+        });
+      }
+    });
+
+    const hNorm = normalizeLoose(kanaToRomaji(mapped));
     let score = 0;
     if (hNorm && targetNorm) {
       if (hNorm === targetNorm) score = 100;
-      else if (targetNorm.length <= 2 && hNorm.includes(targetNorm)) score = 95;
-      else if (hNorm.includes(targetNorm) || targetNorm.includes(hNorm)) {
-        score = Math.round((Math.min(hNorm.length, targetNorm.length) / Math.max(hNorm.length, targetNorm.length)) * 100);
-        if (hNorm.includes(targetNorm)) score = Math.max(score, 85);
+      else if (hNorm.includes(targetNorm)) score = targetNorm.length <= 2 ? 95 : 90;
+      else if (targetNorm.includes(hNorm) && hNorm.length >= 2) {
+        score = Math.round((hNorm.length / targetNorm.length) * 100);
       } else {
         const d = levenshtein(hNorm, targetNorm);
         score = Math.max(0, Math.round((1 - d / Math.max(hNorm.length, targetNorm.length)) * 100));
       }
     }
     if (score >= best.score) {
-      best = { score, heard: raw, heardRomaji: hNorm, targetRomaji: targetNorm };
+      best = { score, heard: clean, heardRomaji: hNorm, targetRomaji: targetNorm, viaWhitelist: false };
     }
   }
   return best;
 }
 
-function startSpeechRecognition(targetKana, onDone, micBtnEl, statusEl) {
+function stopRecognition() {
+  clearTimeout(state.handsFreeRestartTimer);
+  if (state.recognition) {
+    try { state.recognition.onend = null; state.recognition.abort(); } catch (e) {}
+    state.recognition = null;
+  }
+  state.isRecording = false;
+  ['btnMic', 'btnFixMic'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.remove('recording');
+  });
+}
+
+function startRecognition(targetText, opts) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    statusEl.textContent = '⚠️ 此瀏覽器不支援語音辨識，請用 Android Chrome 並透過 GitHub Pages HTTPS 開啟。';
+    opts.statusEl.textContent = '⚠️ 此瀏覽器不支援語音辨識，請使用 Android Chrome（HTTPS）。';
     return;
   }
-  if (state.isRecording && state.recognition) {
-    state.recognition.stop();
-    return;
-  }
+  stopRecognition();
+  stopAllAudio();
   clearAutoTimers();
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  state.globalAudio.pause();
 
   const rec = new SR();
   rec.lang = 'ja-JP';
   rec.maxAlternatives = 5;
-  rec.interimResults = false;
+  rec.interimResults = true; // 開啟即時搶答！
   state.recognition = rec;
   state.isRecording = true;
+  state.speechAcceptedCur = false;
+  let gotAnyResult = false;
+  let latestAlts = [];
 
-  micBtnEl.classList.add('recording');
-  statusEl.textContent = '🎙️ 聆聽中... 請直接唸出「' + targetKana + '」';
+  opts.micBtnEl.classList.add('recording');
+  opts.statusEl.textContent = '🎙️ 聆聽中... 直接唸出「' + targetText + '」';
+  if (opts.liveEl) opts.liveEl.textContent = '';
 
   rec.onresult = ev => {
-    const alts = Array.from(ev.results[0]);
-    const res = evaluateSpeechLoose(alts, targetKana);
-    onDone(res);
+    gotAnyResult = true;
+    const resObj = ev.results[ev.results.length - 1];
+    const alts = Array.from(resObj).map(a => a.transcript.trim()).filter(Boolean);
+    latestAlts = Array.from(new Set(alts));
+    if (opts.liveEl) opts.liveEl.textContent = '即時聽到：' + (latestAlts[0] || '');
+
+    const evalRes = evaluateTranscripts(latestAlts, targetText);
+    const pass = evalRes.score >= state.simThreshold;
+
+    // 即時搶答：一旦中途就達標，立刻判定過關並停止收音！
+    if (pass && !state.speechAcceptedCur) {
+      state.speechAcceptedCur = true;
+      try { rec.stop(); } catch (e) {}
+      opts.onOutcome(evalRes, latestAlts, true);
+      return;
+    }
+
+    if (resObj.isFinal && !state.speechAcceptedCur) {
+      state.speechAcceptedCur = true;
+      opts.onOutcome(evalRes, latestAlts, false);
+    }
   };
+
   rec.onerror = ev => {
     const map = {
-      'no-speech': '沒聽到聲音，請靠近麥克風再試一次',
-      'not-allowed': '麥克風權限被拒（請確認使用 GitHub Pages HTTPS 網址並允許權限）',
-      'audio-capture': '找不到可用麥克風'
+      'no-speech': '未收到有效聲音（單音太短易被濾掉，可試拉長音如「ソー」或重唸）',
+      'not-allowed': '麥克風權限被拒（請於 Chrome 網址列左側開啟麥克風權限）',
+      'audio-capture': '找不到可用麥克風（請暫時檢查藍牙耳機）'
     };
-    statusEl.textContent = '⚠️ ' + (map[ev.error] || ('辨識錯誤：' + ev.error));
+    opts.statusEl.textContent = '⚠️ ' + (map[ev.error] || ('辨識狀態：' + ev.error));
   };
+
   rec.onend = () => {
     state.isRecording = false;
-    micBtnEl.classList.remove('recording');
-  };
-  try { rec.start(); } catch (e) { state.isRecording = false; micBtnEl.classList.remove('recording'); }
-}
-
-// ==================== 6. 出題引擎（1～5字、易混淆突變干擾、加權抽取） ====================
-function getActivePool() {
-  const p = state.kanaList.filter(k => state.selectedRows.includes(k.row));
-  return p.length ? p : state.kanaList.slice(0, 15);
-}
-function getWeight(ch) {
-  const s = state.statsMap[ch];
-  const base = s ? (s.weight || 1) : 1.5;
-  const fixBoost = state.fixQueue[ch] ? 3.5 : 0;
-  return base + fixBoost;
-}
-function pickWeightedChar(pool, exclude) {
-  let cands = pool.filter(k => k.kana !== exclude);
-  if (!cands.length) cands = pool;
-  const sum = cands.reduce((a, k) => a + getWeight(k.kana), 0);
-  let r = Math.random() * sum;
-  for (const k of cands) { r -= getWeight(k.kana); if (r <= 0) return k; }
-  return cands[0];
-}
-function generateItem(forceLen) {
-  const pool = getActivePool();
-  const modeLen = forceLen || state.charLen;
-  if (modeLen === 'word' && state.wordList.length > 0) {
-    const w = state.wordList[Math.floor(Math.random() * state.wordList.length)];
-    return { text: w.word, meaning: w.meaning + '（' + w.category + '）', romaji: w.romaji, isWord: true };
-  }
-  const len = Math.min(5, Math.max(1, Number(modeLen) || 1));
-  let text = '', last = '';
-  for (let i = 0; i < len; i++) {
-    const k = pickWeightedChar(pool, last);
-    text += k.kana; last = k.kana;
-  }
-  return { text, meaning: '', romaji: formatRomajiStr(text), isWord: false };
-}
-function formatRomajiStr(str) {
-  return Array.from(str).map(ch => state.kanaByChar[ch] ? state.kanaByChar[ch].romaji : ch).join('-');
-}
-function formatZhStr(str) {
-  return Array.from(str).map(ch => state.kanaByChar[ch] ? state.kanaByChar[ch].zhHint : ch).join('・');
-}
-function formatHiraStr(str) {
-  return Array.from(str).map(ch => state.kanaByChar[ch] ? state.kanaByChar[ch].hiragana : ch).join('');
-}
-function buildDistractors(targetText) {
-  const pool = getActivePool();
-  const chars = Array.from(targetText);
-  const used = new Set([targetText]);
-  const opts = [targetText];
-
-  // 策略1：只替換其中 1 個字成「易混淆字」，強迫精準掃讀每個字
-  let guard = 0;
-  while (opts.length < 4 && guard < 40) {
-    guard++;
-    const idx = Math.floor(Math.random() * chars.length);
-    const orig = state.kanaByChar[chars[idx]];
-    let rep = '';
-    if (orig && orig.confusables && orig.confusables.length && Math.random() < 0.7) {
-      rep = orig.confusables[Math.floor(Math.random() * orig.confusables.length)];
-    } else {
-      const src = pool.length >= 4 ? pool : state.kanaList;
-      rep = src[Math.floor(Math.random() * src.length)].kana;
+    opts.micBtnEl.classList.remove('recording');
+    if (!gotAnyResult && !state.speechAcceptedCur) {
+      opts.statusEl.textContent = '⚠️ 未收到有效聲音（單字可試著拉長音或連唸兩次）';
+      if (opts.onEmptyEnd) opts.onEmptyEnd();
+    } else if (gotAnyResult && !state.speechAcceptedCur && latestAlts.length) {
+      state.speechAcceptedCur = true;
+      const evalRes = evaluateTranscripts(latestAlts, targetText);
+      opts.onOutcome(evalRes, latestAlts, evalRes.score >= state.simThreshold);
     }
-    if (!rep || rep === chars[idx]) continue;
-    const copy = chars.slice();
-    copy[idx] = rep;
-    const cand = copy.join('');
-    if (!used.has(cand)) { used.add(cand); opts.push(cand); }
+  };
+
+  try { rec.start(); } catch (e) {
+    state.isRecording = false;
+    opts.micBtnEl.classList.remove('recording');
   }
-  return opts.sort(() => Math.random() - 0.5);
 }
 
-// ==================== 7. 自動切換計時器與 DDA 智慧變速 ====================
+// ==================== 6. 共用計時、DDA、紀錄與挑戰模式 ====================
 function clearAutoTimers() {
   clearTimeout(state.autoTimer);
   clearInterval(state.autoBarTimer);
-  ['quizAutoBar', 'speechAutoBar'].forEach(id => {
+  ['quizAutoBar', 'wpAutoBar', 'speechAutoBar'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.width = '0%';
   });
 }
-function scheduleAutoAdvance(barId, onTimeout, customMs) {
-  clearAutoTimers();
-  const ms = customMs !== undefined ? customMs : state.autoMs;
-  if (!ms || ms <= 0) return;
 
+function scheduleAuto(barId, ms, fn) {
+  clearAutoTimers();
+  if (!ms || ms <= 0) return;
   const bar = document.getElementById(barId);
-  const start = Date.now();
+  const t0 = Date.now();
   state.autoBarTimer = setInterval(() => {
-    const pct = Math.min(100, ((Date.now() - start) / ms) * 100);
-    if (bar) bar.style.width = pct + '%';
+    if (bar) bar.style.width = Math.min(100, ((Date.now() - t0) / ms) * 100) + '%';
   }, 60);
-  state.autoTimer = setTimeout(() => {
-    clearAutoTimers();
-    onTimeout();
-  }, ms);
+  state.autoTimer = setTimeout(() => { clearAutoTimers(); fn(); }, ms);
 }
 
-function runDDA(isCorrect, ms) {
+function runDDA(isOk, ms) {
   if (!state.ddaEnabled) return;
-  state.recentResults.push({ ok: isCorrect, ms });
+  state.recentResults.push({ ok: isOk, ms });
   if (state.recentResults.length > 5) state.recentResults.shift();
   if (state.recentResults.length < 5) return;
 
   const errs = state.recentResults.filter(r => !r.ok).length;
-  const avgMs = state.recentResults.reduce((s, r) => s + r.ms, 0) / 5;
+  const avg = state.recentResults.reduce((s, r) => s + r.ms, 0) / 5;
+  const fastMs = cfgNum('DDA_FAST_MS', 1300);
+  const slowMs = cfgNum('DDA_SLOW_MS', 2800);
 
-  if (errs === 0 && avgMs < 1300 && state.speedIdx < SPEEDS.length - 1) {
-    state.speedIdx++;
-    state.recentResults = [];
-    updateSpeedBtn(); savePrefs();
-    showToast('🤖 反應神速！自動提速至 ' + SPEEDS[state.speedIdx] + 'x');
-  } else if ((errs >= 2 || avgMs > 2800) && state.speedIdx > 0) {
-    state.speedIdx--;
-    state.recentResults = [];
-    updateSpeedBtn(); savePrefs();
-    showToast('🤖 偵測到卡關，自動放慢至 ' + SPEEDS[state.speedIdx] + 'x');
+  if (errs === 0 && avg < fastMs && state.speedIdx < state.speeds.length - 1) {
+    state.speedIdx++; state.recentResults = []; updateSpeedBtn(); savePrefs();
+    showToast('🤖 反應神速！語速自動升至 ' + state.speeds[state.speedIdx] + 'x');
+  } else if ((errs >= 2 || avg > slowMs) && state.speedIdx > 0) {
+    state.speedIdx--; state.recentResults = []; updateSpeedBtn(); savePrefs();
+    showToast('🤖 偵測卡關，語速自動放慢至 ' + state.speeds[state.speedIdx] + 'x');
   }
 }
 
-// ==================== 8. 計分、弱點紀錄與挑戰模式 ====================
-function recordResult(textStr, isCorrect, ms, isSkip) {
-  const chars = Array.from(textStr).filter(ch => state.kanaByChar[ch]);
-  chars.forEach(ch => {
-    if (!state.pendingBatch[ch]) state.pendingBatch[ch] = { attempts: 0, errors: 0, totalMs: 0 };
-    state.pendingBatch[ch].attempts++;
-    if (!isCorrect) state.pendingBatch[ch].errors++;
-    state.pendingBatch[ch].totalMs += Math.min(ms, 8000);
+function recordResult(itemKey, isOk, ms, failReason, kind) {
+  // 若是純假名字串拆字統計，若是 WP 詞彙直接以該詞彙統計
+  const keys = (kind === 'wp' || state.wpByJp[itemKey])
+    ? [itemKey]
+    : (state.kanaByChar[itemKey] ? [itemKey] : Array.from(itemKey).filter(ch => state.kanaByChar[ch]));
+  const useKeys = keys.length ? keys : [itemKey];
+
+  useKeys.forEach(k => {
+    if (!state.pendingBatch[k]) state.pendingBatch[k] = { attempts: 0, errors: 0, totalMs: 0 };
+    state.pendingBatch[k].attempts++;
+    if (!isOk) state.pendingBatch[k].errors++;
+    state.pendingBatch[k].totalMs += Math.min(ms, 8000);
     state.pendingCount++;
 
-    // 更新本機統計供熱力表即時變色
-    const cur = state.statsMap[ch] || { attempts: 0, errors: 0, avgMs: 0, weight: 1 };
+    const cur = state.statsMap[k] || { attempts: 0, errors: 0, avgMs: 0, weight: 1 };
     const tot = cur.attempts + 1;
-    const err = cur.errors + (isCorrect ? 0 : 1);
+    const err = cur.errors + (isOk ? 0 : 1);
     const avg = Math.round(((cur.avgMs * cur.attempts) + Math.min(ms, 8000)) / tot);
     const w = Math.min(10, Math.max(1, 1 + (err / tot) * 5 + (avg > 1500 ? (avg - 1500) / 800 : 0)));
-    state.statsMap[ch] = { attempts: tot, errors: err, avgMs: avg, weight: Number(w.toFixed(2)) };
+    state.statsMap[k] = { attempts: tot, errors: err, avgMs: avg, weight: Number(w.toFixed(2)) };
   });
-  localStorage.setItem('kk_stats_local', JSON.stringify(state.statsMap));
+  localStorage.setItem('kk_stats_v3', JSON.stringify(state.statsMap));
 
-  if (!isCorrect || isSkip) {
-    state.fixQueue[textStr] = { streak: 0, reason: isSkip ? '跳過' : '選錯' };
+  if (!isOk) {
+    state.fixQueue[itemKey] = { streak: 0, reason: failReason || '選錯', kind: kind || (state.wpByJp[itemKey] ? 'wp' : 'kana') };
     saveFixQueue();
   }
 
-  // 積分與連擊
-  if (isCorrect) {
+  if (isOk) {
     state.streak++;
     if (state.streak > state.maxStreak) state.maxStreak = state.streak;
     state.dailyCount++;
-    localStorage.setItem('kk_daily_count', String(state.dailyCount));
+    localStorage.setItem('kk_daily_v3', String(state.dailyCount));
     const speedBonus = ms <= 1200 ? 15 : 10;
-    const comboMult = state.streak >= 10 ? 3 : (state.streak >= 5 ? 2 : 1);
-    state.score += speedBonus * comboMult;
+    const mult = state.streak >= 10 ? 3 : (state.streak >= 5 ? 2 : 1);
+    state.score += speedBonus * mult;
     vibrate(state.streak % 5 === 0 ? [25, 40, 25] : 20);
   } else {
     state.streak = 0;
     vibrate([60, 40, 60]);
   }
 
-  // 挑戰模式處理
   if (state.challengeActive) {
-    if (isCorrect) {
+    if (isOk) {
       state.challengeCorrect++;
-      if (state.gameMode === 'survival3' && state.challengeCorrect % 5 === 0) {
-        const nextLen = Math.min(4, 1 + Math.floor(state.challengeCorrect / 5));
-        state.charLen = String(nextLen);
-        showToast('🔥 生存升級！切換為 ' + nextLen + ' 字連讀');
+      if (state.gameMode === 'survival3' && state.challengeCorrect % 5 === 0 && state.tab === 'quiz') {
+        state.charLen = Math.min(4, 1 + Math.floor(state.challengeCorrect / 5));
+        showToast('🔥 生存升級！切換為 ' + state.charLen + ' 字');
       }
     } else if (state.gameMode === 'survival3') {
       state.challengeLives--;
@@ -1037,41 +1139,38 @@ function recordResult(textStr, isCorrect, ms, isSkip) {
   updateHUD();
   document.getElementById('btnSync').textContent = '同步(' + state.pendingCount + ')';
   if (state.pendingCount >= 12 && state.apiUrl) syncToSheets();
-  runDDA(isCorrect, ms);
+  runDDA(isOk, ms);
 }
 
 function updateHUD() {
-  document.getElementById('hudLeft').textContent = '⭐ 積分 ' + state.score + '｜今日 ' + state.dailyCount + '/50';
+  const goal = cfgNum('DAILY_GOAL', 50);
+  document.getElementById('hudLeft').textContent = '⭐ 積分 ' + state.score + '｜今日 ' + state.dailyCount + '/' + goal;
   document.getElementById('hudMid').textContent = '🔥 連對 ' + state.streak;
   const r = document.getElementById('hudRight');
   if (state.gameMode === 'encourage') r.textContent = '🌟 鼓勵模式';
-  else if (state.gameMode === 'sprint60') r.textContent = '⏱ 剩 ' + state.challengeLeftSec + ' 秒（高分 ' + state.bestScores.sprint60 + '）';
-  else if (state.gameMode === 'survival3') r.textContent = '❤️'.repeat(Math.max(0, state.challengeLives)) + '（高分 ' + state.bestScores.survival3 + '）';
+  else if (state.gameMode === 'sprint60') r.textContent = '⏱ 剩 ' + state.challengeLeftSec + '秒（高分 ' + state.bestScores.sprint60 + '）';
+  else r.textContent = '❤️'.repeat(Math.max(0, state.challengeLives)) + '（高分 ' + state.bestScores.survival3 + '）';
 }
 
 function startGameMode(mode) {
   clearInterval(state.challengeTimer);
   state.gameMode = mode;
-  state.challengeActive = (mode !== 'encourage');
+  state.challengeActive = mode !== 'encourage';
   state.score = 0; state.streak = 0; state.maxStreak = 0; state.challengeCorrect = 0;
-
   if (mode === 'sprint60') {
     state.challengeLeftSec = 60;
-    showToast('⏱ 60 秒極速衝刺開始！');
+    showToast('⏱ 60 秒衝刺開始！');
     state.challengeTimer = setInterval(() => {
-      state.challengeLeftSec--;
-      updateHUD();
+      state.challengeLeftSec--; updateHUD();
       if (state.challengeLeftSec <= 0) finishChallenge();
     }, 1000);
   } else if (mode === 'survival3') {
     state.challengeLives = 3;
-    state.charLen = '1';
-    showToast('❤️ 三命生存戰開始！每 5 題自動加字數');
+    showToast('❤️ 三命生存戰開始！');
   } else {
-    showToast('🌟 已切回鼓勵模式（答錯不扣分）');
+    showToast('🌟 切回鼓勵模式（答錯不扣分）');
   }
   updateHUD();
-  if (state.tab === 'quiz') nextQuiz(true);
 }
 
 function finishChallenge() {
@@ -1079,16 +1178,11 @@ function finishChallenge() {
   clearAutoTimers();
   state.challengeActive = false;
   const mode = state.gameMode;
-  const finalScore = state.score;
-  const isNewBest = finalScore > (state.bestScores[mode] || 0);
-  if (isNewBest) state.bestScores[mode] = finalScore;
-
-  alert(
-    (mode === 'sprint60' ? '⏱ 60秒衝刺結束！\n' : '💔 三命生存戰結束！\n') +
-    '最終積分：' + finalScore + (isNewBest ? ' 🏆 新紀錄！' : '') + '\n' +
-    '答對題數：' + state.challengeCorrect + ' 題\n' +
-    '最高連擊：' + state.maxStreak
-  );
+  const sc = state.score;
+  const isNew = sc > (state.bestScores[mode] || 0);
+  if (isNew) state.bestScores[mode] = sc;
+  alert((mode === 'sprint60' ? '⏱ 60秒衝刺結束！\n' : '💔 三命生存戰結束！\n') +
+    '分數：' + sc + (isNew ? ' 🏆 新紀錄！' : '') + '\n答對：' + state.challengeCorrect + ' 題｜最高連對：' + state.maxStreak);
 
   if (state.apiUrl) {
     fetch(state.apiUrl, {
@@ -1096,7 +1190,7 @@ function finishChallenge() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'saveChallenge',
-        record: { mode, score: finalScore, correct: state.challengeCorrect, maxStreak: state.maxStreak, note: state.selectedRows.join(',') }
+        record: { mode, score: sc, correct: state.challengeCorrect, maxStreak: state.maxStreak, note: state.tab }
       })
     }).catch(() => {});
   }
@@ -1105,14 +1199,81 @@ function finishChallenge() {
   updateHUD();
 }
 
-// ==================== 9. 分頁 1：聽音選字（支援前後鍵與自動輪播） ====================
-function buildHintLine(item, forceShow) {
+// ==================== 7. 分頁 1：聽音選字（含超時先亮正解修正記憶！） ====================
+function getActiveKanaPool() {
+  const pool = state.kanaList.filter(k => state.selectedRows.includes(k.row));
+  return pool.length ? pool : state.kanaList.slice(0, 15);
+}
+
+function pickWeighted(list, keyFn, exclude) {
+  let cands = list.filter(x => keyFn(x) !== exclude);
+  if (!cands.length) cands = list;
+  const weightOf = x => {
+    const k = keyFn(x);
+    const s = state.statsMap[k];
+    return (s ? (s.weight || 1) : 1.5) + (state.fixQueue[k] ? 3.5 : 0);
+  };
+  const total = cands.reduce((sum, x) => sum + weightOf(x), 0);
+  let r = Math.random() * total;
+  for (const x of cands) { r -= weightOf(x); if (r <= 0) return x; }
+  return cands[0];
+}
+
+function formatKanaUnits(units) {
+  return {
+    text: units.map(u => u.kana).join(''),
+    romaji: units.map(u => u.romaji).join('-'),
+    zh: units.map(u => u.zhHint).join('・'),
+    hira: units.map(u => u.hiragana).join(''),
+    units
+  };
+}
+
+function generateKanaItem(len) {
+  const pool = getActiveKanaPool();
+  const n = Math.min(5, Math.max(1, Number(len) || 1));
+  const units = [];
+  let last = '';
+  for (let i = 0; i < n; i++) {
+    const k = pickWeighted(pool, x => x.kana, last);
+    units.push(k); last = k.kana;
+  }
+  return formatKanaUnits(units);
+}
+
+function buildKanaDistractors(item) {
+  const pool = getActiveKanaPool();
+  const used = new Set([item.text]);
+  const opts = [item];
+  let guard = 0;
+  while (opts.length < 4 && guard < 60) {
+    guard++;
+    const idx = Math.floor(Math.random() * item.units.length);
+    const orig = item.units[idx];
+    let repObj = null;
+    if (orig.confusables && orig.confusables.length && Math.random() < 0.7) {
+      const ch = orig.confusables[Math.floor(Math.random() * orig.confusables.length)];
+      repObj = state.kanaByChar[ch] || null;
+    }
+    if (!repObj) {
+      const src = pool.length >= 4 ? pool : state.kanaList;
+      repObj = src[Math.floor(Math.random() * src.length)];
+    }
+    if (!repObj || repObj.kana === orig.kana) continue;
+    const copy = item.units.slice();
+    copy[idx] = repObj;
+    const cand = formatKanaUnits(copy);
+    if (!used.has(cand.text)) { used.add(cand.text); opts.push(cand); }
+  }
+  return opts.sort(() => Math.random() - 0.5);
+}
+
+function buildKanaHint(item, forceShow) {
   const parts = [];
   if (forceShow || state.showRomaji) parts.push(item.romaji);
-  if (forceShow || state.showZh) parts.push('「' + formatZhStr(item.text) + '」');
-  if (forceShow || state.showHira) parts.push('平：' + formatHiraStr(item.text));
-  if (item.meaning) parts.push(item.meaning);
-  return parts.length ? parts.join(' / ') : '（純聽音裸測中）';
+  if (forceShow || state.showZh) parts.push('「' + item.zh + '」');
+  if (forceShow || state.showHira) parts.push('平：' + item.hira);
+  return parts.length ? parts.join(' / ') : '（純聽音裸測模式）';
 }
 
 function renderQuizCurrent() {
@@ -1122,80 +1283,104 @@ function renderQuizCurrent() {
   state.quizAnswered = false;
   state.qStartTime = performance.now();
 
-  document.getElementById('quizMeta').textContent = '第 ' + (state.quizIdx + 1) + ' 題（' + entry.item.text.length + '字）';
-  document.getElementById('quizHint').textContent = buildHintLine(entry.item, false);
+  document.getElementById('quizMeta').textContent = '第 ' + (state.quizIdx + 1) + ' 題（' + entry.item.units.length + '音）';
+  document.getElementById('quizHint').textContent = buildKanaHint(entry.item, false);
   const fb = document.getElementById('quizFeedback');
   fb.className = 'feedback'; fb.innerHTML = '';
 
   const grid = document.getElementById('quizOptions');
+  grid.className = 'options-grid';
   grid.innerHTML = '';
-  const lenCls = 'len-' + Math.min(5, entry.item.text.length);
-  entry.options.forEach(optStr => {
-    const btn = document.createElement('button');
-    btn.className = 'opt-btn ' + lenCls;
-    btn.dataset.val = optStr;
-    btn.innerHTML = '<span>' + optStr + '</span>';
-    btn.onclick = () => onQuizAnswer(optStr, btn);
-    grid.appendChild(btn);
+  const cls = entry.item.units.length === 1 ? 'len-1' : (entry.item.units.length >= 4 ? 'len-long' : '');
+  entry.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn ' + cls;
+    b.dataset.val = opt.text;
+    b.dataset.romaji = opt.romaji;
+    b.innerHTML = '<span>' + opt.text + '</span>';
+    b.onclick = () => onQuizAnswer(opt, b);
+    grid.appendChild(b);
   });
 
   if (state.autoSpeak) speakText(entry.item.text);
 
-  // 若啟用自動切換：倒數結束仍未作答視為跳過並進入下一題
+  // 自動切換超時處理：先揭曉正解並重播發音，停留 TIMEOUT_REVEAL_MS 後再換題！
   if (state.autoMs > 0) {
-    scheduleAutoAdvance('quizAutoBar', () => {
-      if (!state.quizAnswered && state.tab === 'quiz') skipQuiz();
+    scheduleAuto('quizAutoBar', state.autoMs, () => {
+      if (!state.quizAnswered && state.tab === 'quiz') onQuizTimeoutReveal();
     });
   }
 }
 
-function onQuizAnswer(picked, btnEl) {
+function revealQuizOptions(targetText, pickedBtn, isOk, isTimeout) {
+  document.querySelectorAll('#quizOptions .opt-btn').forEach(b => {
+    b.innerHTML = '<span>' + b.dataset.val + '</span><span class="opt-sub">' + b.dataset.romaji + '</span>';
+    if (b.dataset.val === targetText) b.classList.add(isTimeout ? 'reveal' : 'correct');
+    else if (b === pickedBtn && !isOk) b.classList.add('wrong');
+  });
+}
+
+function onQuizTimeoutReveal() {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  clearAutoTimers();
+
+  const entry = state.quizHistory[state.quizIdx];
+  const target = entry.item;
+  recordResult(target.text, false, state.autoMs, '超時', 'kana');
+  document.getElementById('quizHint').textContent = buildKanaHint(target, true);
+  revealQuizOptions(target.text, null, false, true);
+
+  const fb = document.getElementById('quizFeedback');
+  fb.className = 'feedback show warn';
+  const tip = target.units.length === 1 ? ('<br>💡 ' + target.units[0].tip) : '';
+  fb.innerHTML = '<strong>⏰ 時間到！正解是：' + target.text + '（' + target.romaji + '／' + target.zh + '）</strong>（已收錄至「修正」）' + tip;
+
+  speakText(target.text);
+  scheduleAuto('quizAutoBar', cfgNum('TIMEOUT_REVEAL_MS', 2000), () => {
+    if (state.tab === 'quiz') nextQuiz(false);
+  });
+}
+
+function onQuizAnswer(pickedOpt, btnEl) {
   if (state.quizAnswered) return;
   state.quizAnswered = true;
   clearAutoTimers();
 
   const ms = Math.round(performance.now() - state.qStartTime);
   document.getElementById('quizReact').textContent = '反應 ' + ms + ' ms';
-  const entry = state.quizHistory[state.quizIdx];
-  const target = entry.item;
-  const isOk = picked === target.text;
+  const target = state.quizHistory[state.quizIdx].item;
+  const isOk = pickedOpt.text === target.text;
 
-  recordResult(target.text, isOk, ms, false);
-  document.getElementById('quizHint').textContent = buildHintLine(target, true);
-
-  document.querySelectorAll('#quizOptions .opt-btn').forEach(b => {
-    const v = b.dataset.val;
-    b.innerHTML = '<span>' + v + '</span><span class="opt-sub">' + formatRomajiStr(v) + '</span>';
-    if (v === target.text) b.classList.add('correct');
-    else if (b === btnEl && !isOk) b.classList.add('wrong');
-  });
+  recordResult(target.text, isOk, ms, '選錯', 'kana');
+  document.getElementById('quizHint').textContent = buildKanaHint(target, true);
+  revealQuizOptions(target.text, btnEl, isOk, false);
 
   const fb = document.getElementById('quizFeedback');
+  const tip = target.units.length === 1 ? (' — ' + target.units[0].tip) : '';
   if (isOk) {
     fb.className = 'feedback show ok';
-    const firstObj = state.kanaByChar[target.text[0]];
-    fb.innerHTML = '<strong>' + (ms <= 1200 ? '⚡ 秒殺反射！' : '✅ 答對了！') + '</strong> ' + target.text +
-      (target.text.length === 1 && firstObj ? ' — ' + firstObj.tip : '');
-    const delay = state.autoMs > 0 ? Math.min(state.autoMs, 900) : 750;
-    scheduleAutoAdvance('quizAutoBar', () => { if (state.tab === 'quiz') nextQuiz(false); }, delay);
+    fb.innerHTML = '<strong>' + (ms <= 1200 ? '⚡ 秒殺反射！' : '✅ 答對！') + '</strong> ' + target.text + tip;
+    scheduleAuto('quizAutoBar', cfgNum('CORRECT_NEXT_MS', 450), () => {
+      if (state.tab === 'quiz') nextQuiz(false);
+    });
   } else {
     fb.className = 'feedback show err';
-    const tObj = state.kanaByChar[target.text[0]];
-    fb.innerHTML = '<strong>❌ 正解：' + target.text + '（' + target.romaji + '）</strong>（已加入「逐一修正」）' +
-      (target.text.length === 1 && tObj ? '<br>💡 ' + tObj.tip : '');
+    fb.innerHTML = '<strong>❌ 正解：' + target.text + '（' + target.romaji + '）</strong>（已收錄至「修正」）' + tip;
     speakText(target.text);
     if (state.autoMs > 0) {
-      scheduleAutoAdvance('quizAutoBar', () => { if (state.tab === 'quiz') nextQuiz(false); }, Math.max(state.autoMs, 2200));
+      scheduleAuto('quizAutoBar', Math.max(cfgNum('TIMEOUT_REVEAL_MS', 2000), 1800), () => {
+        if (state.tab === 'quiz') nextQuiz(false);
+      });
     }
   }
 }
 
 function nextQuiz(forceNew) {
-  if (!forceNew && state.quizIdx < state.quizHistory.length - 1) {
-    state.quizIdx++;
-  } else {
-    const item = generateItem();
-    state.quizHistory.push({ item, options: buildDistractors(item.text) });
+  if (!forceNew && state.quizIdx < state.quizHistory.length - 1) state.quizIdx++;
+  else {
+    const item = generateKanaItem(state.charLen);
+    state.quizHistory.push({ item, options: buildKanaDistractors(item) });
     if (state.quizHistory.length > 50) state.quizHistory.shift();
     state.quizIdx = state.quizHistory.length - 1;
   }
@@ -1206,70 +1391,405 @@ function prevQuiz() {
   else showToast('已經是第一題');
 }
 function skipQuiz() {
-  const entry = state.quizHistory[state.quizIdx];
-  if (entry && !state.quizAnswered) {
-    recordResult(entry.item.text, false, 3000, true);
-    showToast('⏭ 已記進「逐一修正」');
+  const e = state.quizHistory[state.quizIdx];
+  if (e && !state.quizAnswered) {
+    recordResult(e.item.text, false, 3000, '跳過', 'kana');
+    showToast('⏭ 已收錄至「修正」');
   }
   nextQuiz(false);
 }
 
-// ==================== 10. 分頁 2：口說／聽音辨識 ====================
-function renderSpeechCurrent() {
+// ==================== 8. 分頁 2：WP 實戰（英日馬名／血統／漢字／對話） ====================
+function getActiveWpPool() {
+  let pool = state.wpList.filter(w => {
+    const okScript = !state.wpScriptTypes.length || state.wpScriptTypes.includes(w.scriptType);
+    const okCat = !state.wpCategories.length || state.wpCategories.includes(w.category);
+    const len = Array.from(w.jp).length;
+    const okLen = state.wpLenFilter === 'all' ||
+      (state.wpLenFilter === 'short' && len <= 4) ||
+      (state.wpLenFilter === 'mid' && len >= 5 && len <= 7) ||
+      (state.wpLenFilter === 'long' && len >= 8);
+    return okScript && okCat && okLen;
+  });
+  return pool.length ? pool : state.wpList;
+}
+
+function renderWpFilters() {
+  const scripts = Array.from(new Set(state.wpList.map(w => w.scriptType).filter(Boolean)));
+  const sBox = document.getElementById('wpScriptChips');
+  sBox.innerHTML = '';
+  scripts.forEach(sc => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm' + (state.wpScriptTypes.includes(sc) ? ' active' : '');
+    b.textContent = sc;
+    b.onclick = () => {
+      if (state.wpScriptTypes.includes(sc)) {
+        if (state.wpScriptTypes.length > 1) state.wpScriptTypes = state.wpScriptTypes.filter(x => x !== sc);
+      } else state.wpScriptTypes.push(sc);
+      savePrefs(); renderWpFilters(); nextWp(true);
+    };
+    sBox.appendChild(b);
+  });
+
+  const cats = Array.from(new Set(state.wpList.map(w => w.category).filter(Boolean)));
+  const cBox = document.getElementById('wpCatChips');
+  cBox.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'btn-sm' + (state.wpCategories.length === 0 ? ' active' : '');
+  allBtn.textContent = '全部分類';
+  allBtn.onclick = () => { state.wpCategories = []; savePrefs(); renderWpFilters(); nextWp(true); };
+  cBox.appendChild(allBtn);
+
+  cats.forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm' + (state.wpCategories.includes(cat) ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => {
+      if (state.wpCategories.includes(cat)) state.wpCategories = state.wpCategories.filter(x => x !== cat);
+      else state.wpCategories.push(cat);
+      savePrefs(); renderWpFilters(); nextWp(true);
+    };
+    cBox.appendChild(b);
+  });
+}
+
+function buildWpDistractors(target, pool) {
+  const used = new Set([target.jp]);
+  const opts = [target];
+  // 優先挑選「同分類」且「開頭或包含相同字根」的高相似度干擾項（專治 ネヴァー／ネイティヴ 混淆）
+  const sameCat = pool.filter(w => w.jp !== target.jp && w.category === target.category);
+  const similar = sameCat.filter(w => w.jp.slice(0, 2) === target.jp.slice(0, 2) || w.jp.slice(-2) === target.jp.slice(-2));
+  const ordered = similar.concat(sameCat.sort(() => Math.random() - 0.5), state.wpList.slice().sort(() => Math.random() - 0.5));
+  for (const cand of ordered) {
+    if (opts.length >= 4) break;
+    if (!used.has(cand.jp)) { used.add(cand.jp); opts.push(cand); }
+  }
+  return opts.sort(() => Math.random() - 0.5);
+}
+
+function renderWpCurrent() {
   clearAutoTimers();
-  const item = state.speechHistory[state.speechIdx];
-  if (!item) return;
+  const entry = state.wpHistory[state.wpIdx];
+  if (!entry) return;
+  state.wpAnswered = false;
+  state.wpShowSeg = false;
   state.qStartTime = performance.now();
 
-  document.getElementById('speechMeta').textContent = '口說辨識 #' + (state.speechIdx + 1) + '（門檻 ' + state.simThreshold + '%）';
-  document.getElementById('speechKana').textContent = item.text;
-  document.getElementById('speechMeaning').textContent = item.meaning || '';
-  document.getElementById('speechHint').textContent = buildHintLine(item, false);
-  document.getElementById('speechResult').innerHTML = '點麥克風直接唸出上方片假名，系統會以寬鬆拼音近似度評分。';
+  const w = entry.item;
+  const poolCnt = getActiveWpPool().length;
+  document.getElementById('wpMeta').textContent = '[' + w.category + '・' + w.scriptType + '] 詞庫池 ' + poolCnt + ' 筆';
+  document.getElementById('btnWpSeg').classList.toggle('hidden', state.wpDir === 'en2jp');
 
-  if (state.autoSpeak) speakText(item.text);
+  const promptEl = document.getElementById('wpPrompt');
+  const hintEl = document.getElementById('wpHint');
+  const noteEl = document.getElementById('wpNoteBox');
+  const cardCtrl = document.getElementById('wpCardControls');
+  const fb = document.getElementById('wpFeedback');
+  const grid = document.getElementById('wpOptions');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  noteEl.classList.add('hidden');
 
-  if (state.autoMs > 0 && !state.isRecording) {
-    scheduleAutoAdvance('speechAutoBar', () => {
-      if (state.tab === 'speech' && !state.isRecording) nextSpeech(false);
+  if (state.wpDir === 'en2jp') {
+    promptEl.className = 'big-kana';
+    promptEl.textContent = w.meaning;
+    hintEl.textContent = w.note ? '提示：' + w.note.slice(0, 28) : '請選出對應的日文片假名／漢字';
+    cardCtrl.classList.add('hidden');
+  } else if (state.wpDir === 'jp2en') {
+    promptEl.className = 'big-kana' + (w.jp.length <= 4 ? ' short' : '');
+    promptEl.textContent = w.jp;
+    hintEl.textContent = state.showRomaji ? (w.romaji + (w.reading && w.scriptType !== '純片假名' ? '（' + w.reading + '）' : '')) : '（已隱藏讀音，可點 🔪 拆字或聽播音）';
+    cardCtrl.classList.add('hidden');
+  } else {
+    // 字卡自讀模式
+    promptEl.className = 'big-kana' + (w.jp.length <= 4 ? ' short' : '');
+    promptEl.textContent = w.jp;
+    hintEl.textContent = state.showRomaji ? (w.romaji + (w.reading ? ' / ' + w.reading : '')) : '先自己唸出並回想意思，再按下方顯示';
+    cardCtrl.classList.remove('hidden');
+  }
+
+  grid.innerHTML = '';
+  if (state.wpDir !== 'card') {
+    const isLongList = entry.options.some(o => (state.wpDir === 'jp2en' ? o.meaning : o.jp).length >= 10);
+    grid.className = 'options-grid' + (isLongList ? ' single-col' : '');
+    entry.options.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn len-long';
+      b.dataset.jp = opt.jp;
+      b.innerHTML = '<span>' + (state.wpDir === 'jp2en' ? opt.meaning : opt.jp) + '</span>';
+      b.onclick = () => onWpAnswer(opt, b);
+      grid.appendChild(b);
+    });
+  }
+
+  if (state.autoSpeak && state.wpDir !== 'en2jp') speakText(w.jp);
+
+  if (state.autoMs > 0) {
+    scheduleAuto('wpAutoBar', state.autoMs, () => {
+      if (!state.wpAnswered && state.tab === 'wp') {
+        if (state.wpDir === 'card') { revealWpCardNote(); scheduleAuto('wpAutoBar', cfgNum('TIMEOUT_REVEAL_MS', 2000), () => nextWp(false)); }
+        else onWpTimeoutReveal();
+      }
     });
   }
 }
 
-function nextSpeech(forceNew) {
-  if (!forceNew && state.speechIdx < state.speechHistory.length - 1) {
-    state.speechIdx++;
+function revealWpCardNote() {
+  const w = state.wpHistory[state.wpIdx]?.item;
+  if (!w) return;
+  document.getElementById('wpPrompt').textContent = w.seg;
+  document.getElementById('wpHint').textContent = w.romaji + (w.reading ? '（' + w.reading + '）' : '');
+  const box = document.getElementById('wpNoteBox');
+  box.innerHTML = '<strong>📌 意義：</strong>' + w.meaning + (w.note ? '<br><strong>🐎 註記：</strong>' + w.note : '');
+  box.classList.remove('hidden');
+  speakText(w.jp);
+}
+
+function revealWpOptions(target, pickedBtn, isOk, isTimeout) {
+  document.querySelectorAll('#wpOptions .opt-btn').forEach(b => {
+    const obj = state.wpByJp[b.dataset.jp];
+    const main = state.wpDir === 'jp2en' ? obj.meaning : obj.seg;
+    const sub = state.wpDir === 'jp2en' ? obj.seg : (obj.romaji + '｜' + obj.meaning);
+    b.innerHTML = '<span>' + main + '</span><span class="opt-sub">' + sub + '</span>';
+    if (b.dataset.jp === target.jp) b.classList.add(isTimeout ? 'reveal' : 'correct');
+    else if (b === pickedBtn && !isOk) b.classList.add('wrong');
+  });
+  const box = document.getElementById('wpNoteBox');
+  box.innerHTML = '<strong>🔪 斷詞：</strong>' + target.seg + '（' + target.romaji + '）' +
+    (target.note ? '<br><strong>🐎 註記：</strong>' + target.note : '');
+  box.classList.remove('hidden');
+}
+
+function onWpTimeoutReveal() {
+  if (state.wpAnswered) return;
+  state.wpAnswered = true;
+  clearAutoTimers();
+  const target = state.wpHistory[state.wpIdx].item;
+  recordResult(target.jp, false, state.autoMs, '超時', 'wp');
+  revealWpOptions(target, null, false, true);
+  const fb = document.getElementById('wpFeedback');
+  fb.className = 'feedback show warn';
+  fb.innerHTML = '<strong>⏰ 時間到！正解：' + target.jp + ' ＝ ' + target.meaning + '</strong>（已收錄至「修正」）';
+  speakText(target.jp);
+  scheduleAuto('wpAutoBar', cfgNum('TIMEOUT_REVEAL_MS', 2000), () => {
+    if (state.tab === 'wp') nextWp(false);
+  });
+}
+
+function onWpAnswer(picked, btnEl) {
+  if (state.wpAnswered) return;
+  state.wpAnswered = true;
+  clearAutoTimers();
+  const ms = Math.round(performance.now() - state.qStartTime);
+  const target = state.wpHistory[state.wpIdx].item;
+  const isOk = picked.jp === target.jp;
+
+  recordResult(target.jp, isOk, ms, '選錯', 'wp');
+  revealWpOptions(target, btnEl, isOk, false);
+  if (state.wpDir === 'en2jp') speakText(target.jp);
+
+  const fb = document.getElementById('wpFeedback');
+  if (isOk) {
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '<strong>✅ 正確！</strong> ' + target.jp + ' ＝ ' + target.meaning;
+    scheduleAuto('wpAutoBar', Math.max(cfgNum('CORRECT_NEXT_MS', 450), 750), () => {
+      if (state.tab === 'wp') nextWp(false);
+    });
   } else {
-    state.speechHistory.push(generateItem());
-    if (state.speechHistory.length > 50) state.speechHistory.shift();
-    state.speechIdx = state.speechHistory.length - 1;
+    fb.className = 'feedback show err';
+    fb.innerHTML = '<strong>❌ 正解：' + target.jp + ' ＝ ' + target.meaning + '</strong>（已收錄至「修正」）';
+    speakText(target.jp);
+    if (state.autoMs > 0) {
+      scheduleAuto('wpAutoBar', Math.max(cfgNum('TIMEOUT_REVEAL_MS', 2000), 2000), () => {
+        if (state.tab === 'wp') nextWp(false);
+      });
+    }
   }
-  renderSpeechCurrent();
+}
+
+function nextWp(forceNew) {
+  if (!forceNew && state.wpIdx < state.wpHistory.length - 1) state.wpIdx++;
+  else {
+    const pool = getActiveWpPool();
+    const lastJp = state.wpHistory[state.wpIdx]?.item?.jp || '';
+    const item = pickWeighted(pool, w => w.jp, lastJp);
+    state.wpHistory.push({ item, options: buildWpDistractors(item, pool) });
+    if (state.wpHistory.length > 50) state.wpHistory.shift();
+    state.wpIdx = state.wpHistory.length - 1;
+  }
+  renderWpCurrent();
+}
+function prevWp() {
+  if (state.wpIdx > 0) { state.wpIdx--; renderWpCurrent(); }
+  else showToast('已經是第一題');
+}
+function skipWp() {
+  const e = state.wpHistory[state.wpIdx];
+  if (e && !state.wpAnswered) {
+    recordResult(e.item.jp, false, 3000, '跳過', 'wp');
+    showToast('⏭ 已收錄至「修正」');
+  }
+  nextWp(false);
+}
+
+// ==================== 9. 分頁 3：口說辨識（免手點＋即時搶答＋白名單） ====================
+function generateSpeechItem() {
+  if (state.spSource === 'wp') {
+    const pool = getActiveWpPool();
+    const last = state.spHistory[state.spIdx]?.text || '';
+    const w = pickWeighted(pool, x => x.jp, last);
+    return { text: w.jp, seg: w.seg, romaji: w.romaji, meaning: w.meaning, note: w.note, reading: w.reading, kind: 'wp' };
+  }
+  const k = generateKanaItem(state.charLen);
+  return { text: k.text, seg: k.text, romaji: k.romaji, meaning: '「' + k.zh + '」', note: k.units.length === 1 ? k.units[0].tip : '', reading: k.hira, kind: 'kana' };
+}
+
+function renderSpeechCurrent(autoTriggerHandsFree) {
+  clearAutoTimers();
+  stopRecognition();
+  const it = state.spHistory[state.spIdx];
+  if (!it) return;
+  state.spShowSeg = false;
+  state.qStartTime = performance.now();
+  state.lastSpeechTarget = it.text;
+  state.lastSpeechAlts = [];
+
+  const kEl = document.getElementById('speechKana');
+  kEl.className = 'big-kana' + (it.text.length <= 4 ? ' short' : '');
+  kEl.textContent = it.text;
+  document.getElementById('speechMeaning').textContent = it.meaning || '';
+  document.getElementById('speechHint').textContent = state.showRomaji ? (it.romaji + (it.reading && it.kind === 'wp' ? '（' + it.reading + '）' : '')) : '（已隱藏讀音，可點 🔪 拆字）';
+  document.getElementById('speechLive').textContent = '';
+  document.getElementById('speechAlts').innerHTML = '';
+  document.getElementById('btnSpSeg').classList.toggle('hidden', it.kind !== 'wp');
+
+  if (autoTriggerHandsFree && state.handsFree && state.tab === 'speech') {
+    runSpeechCycle(it);
+  } else if (state.shadowMode && state.autoSpeak) {
+    speakText(it.text);
+  }
+}
+
+async function runSpeechCycle(it) {
+  if (state.shadowMode) {
+    document.getElementById('micStatus').textContent = '🔊 播放範音中，播完自動開麥克風...';
+    await speakText(it.text);
+    await new Promise(r => setTimeout(r, cfgNum('VOICE_COOLDOWN_MS', 300)));
+    if (state.tab !== 'speech') return;
+  }
+  launchSpeechMic(it);
+}
+
+function launchSpeechMic(it) {
+  startRecognition(it.text, {
+    micBtnEl: document.getElementById('btnMic'),
+    statusEl: document.getElementById('micStatus'),
+    liveEl: document.getElementById('speechLive'),
+    onOutcome: (res, alts, isPass) => {
+      const ms = Math.round(performance.now() - state.qStartTime);
+      state.lastSpeechAlts = alts;
+      recordResult(it.text, isPass, ms, '口說未達標', it.kind);
+
+      document.getElementById('speechResult').innerHTML =
+        '<div style="font-weight:700; color:' + (isPass ? '#86efac' : '#fca5a5') + ';">' +
+          (isPass ? '✅ 合格過關！' : '❌ 未達門檻') + ' 相似度 ' + res.score + '%（門檻 ' + state.simThreshold + '%）' +
+          (res.viaWhitelist ? ' [白名單命中]' : '') +
+        '</div>' +
+        '<div>聽到：<strong>' + (res.heard || '無') + '</strong>（拼音：' + (res.heardRomaji || '-') + '）｜目標：' + res.targetRomaji + '</div>';
+
+      renderWhitelistButtons(it, alts, isPass);
+
+      if (isPass) {
+        document.getElementById('micStatus').textContent = '🎉 辨識過關！';
+        if (state.voiceAutoNext || state.handsFree) {
+          scheduleAuto('speechAutoBar', cfgNum('CORRECT_NEXT_MS', 450), () => {
+            if (state.tab === 'speech') nextSpeech(false, true);
+          });
+        }
+      } else {
+        document.getElementById('micStatus').textContent = '可點下方「＋這算對」教系統認你的發音，或再唸一次';
+        if (state.handsFree) {
+          state.handsFreeRestartTimer = setTimeout(() => {
+            if (state.tab === 'speech' && state.handsFree && !state.isRecording) launchSpeechMic(it);
+          }, 900);
+        }
+      }
+    },
+    onEmptyEnd: () => {
+      if (state.handsFree && state.tab === 'speech') {
+        state.handsFreeRestartTimer = setTimeout(() => {
+          if (state.tab === 'speech' && state.handsFree && !state.isRecording) launchSpeechMic(it);
+        }, cfgNum('VOICE_COOLDOWN_MS', 300));
+      }
+    }
+  });
+}
+
+function renderWhitelistButtons(item, alts, isPass) {
+  const box = document.getElementById('speechAlts');
+  box.innerHTML = '';
+  if (isPass || !alts.length) return;
+  alts.slice(0, 5).forEach(heard => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm purple';
+    b.textContent = '＋「' + heard + '」這算對';
+    b.onclick = () => addWhitelistNow(item, heard);
+    box.appendChild(b);
+  });
+}
+
+async function addWhitelistNow(item, heard) {
+  const t = item.text;
+  if (!state.whitelistMap[t]) state.whitelistMap[t] = [];
+  if (!state.whitelistMap[t].includes(heard)) state.whitelistMap[t].push(heard);
+  // 順手移除剛才失敗加入的修正項目並補給過關回饋
+  delete state.fixQueue[t];
+  saveFixQueue();
+  showToast('✅ 已將「' + heard + '」加入「' + t + '」白名單！');
+
+  if (state.apiUrl) {
+    fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'addWhitelist', target: t, spoken: heard })
+    }).catch(() => {});
+  }
+  if (state.voiceAutoNext || state.handsFree) {
+    setTimeout(() => { if (state.tab === 'speech') nextSpeech(false, true); }, 400);
+  }
+}
+
+function nextSpeech(forceNew, autoHandsFree) {
+  if (!forceNew && state.spIdx < state.spHistory.length - 1) state.spIdx++;
+  else {
+    state.spHistory.push(generateSpeechItem());
+    if (state.spHistory.length > 50) state.spHistory.shift();
+    state.spIdx = state.spHistory.length - 1;
+  }
+  renderSpeechCurrent(Boolean(autoHandsFree));
 }
 function prevSpeech() {
-  if (state.speechIdx > 0) { state.speechIdx--; renderSpeechCurrent(); }
+  if (state.spIdx > 0) { state.spIdx--; renderSpeechCurrent(false); }
   else showToast('已經是第一題');
 }
 function skipSpeech() {
-  const item = state.speechHistory[state.speechIdx];
-  if (item) {
-    recordResult(item.text, false, 3000, true);
-    showToast('⏭ 已記進「逐一修正」');
-  }
-  nextSpeech(false);
+  const it = state.spHistory[state.spIdx];
+  if (it) { recordResult(it.text, false, 3000, '跳過', it.kind); showToast('⏭ 已收錄至「修正」'); }
+  nextSpeech(false, state.handsFree);
 }
 
-// ==================== 11. 分頁 3：逐一修正模式（連對 2 次移除） ====================
+// ==================== 10. 分頁 4：逐一修正模式 ====================
 function renderFixView() {
   clearAutoTimers();
+  stopRecognition();
   const keys = Object.keys(state.fixQueue);
+  const need = cfgNum('FIX_STREAK_TO_CLEAR', 2);
   const chips = document.getElementById('fixListChips');
   chips.innerHTML = '';
   keys.forEach(k => {
-    const span = document.createElement('span');
-    span.className = 'fix-chip';
-    span.textContent = k + ' (' + state.fixQueue[k].streak + '/2)';
-    chips.appendChild(span);
+    const s = document.createElement('span');
+    s.className = 'fix-chip';
+    s.textContent = k + ' (' + state.fixQueue[k].streak + '/' + need + ')';
+    chips.appendChild(s);
   });
 
   const empty = keys.length === 0;
@@ -1277,15 +1797,18 @@ function renderFixView() {
   document.getElementById('fixPracticeArea').classList.toggle('hidden', empty);
   if (empty) return;
 
-  const targetText = keys[0];
-  state.currentFixItem = { text: targetText, romaji: formatRomajiStr(targetText), meaning: '' };
+  const t = keys[0];
+  const rec = state.fixQueue[t];
+  const wpObj = state.wpByJp[t] || null;
+  state.currentFix = { text: t, wp: wpObj, kind: wpObj ? 'wp' : 'kana' };
   state.fixAnswered = false;
-  state.qStartTime = performance.now();
 
-  const rec = state.fixQueue[targetText];
   document.getElementById('fixItemProgress').textContent =
-    '目前修正：「' + targetText + '」（來源：' + rec.reason + '｜連對進度 ' + rec.streak + ' / 2）';
-  document.getElementById('fixHint').textContent = buildHintLine(state.currentFixItem, false);
+    '目前修正：「' + t + '」（' + rec.reason + '｜連對 ' + rec.streak + '/' + need + '）';
+  document.getElementById('fixMeaning').textContent = wpObj ? wpObj.meaning : '';
+  document.getElementById('fixHint').textContent = wpObj
+    ? (state.showRomaji ? wpObj.romaji : '')
+    : (state.showRomaji ? kanaToRomaji(t) : '');
   const fb = document.getElementById('fixFeedback');
   fb.className = 'feedback'; fb.innerHTML = '';
 
@@ -1297,178 +1820,331 @@ function renderFixView() {
   document.getElementById('fixOptions').classList.toggle('hidden', isSp);
 
   if (isSp) {
-    document.getElementById('fixBigKana').textContent = targetText;
-    document.getElementById('fixSpeechBox').textContent = '點麥克風唸出「' + targetText + '」（合格門檻 ' + state.simThreshold + '%）';
+    document.getElementById('fixBigKana').textContent = wpObj ? wpObj.seg : t;
+    document.getElementById('fixSpeechBox').textContent = '點麥克風唸出「' + t + '」（門檻 ' + state.simThreshold + '%）';
   } else {
-    const opts = buildDistractors(targetText);
     const grid = document.getElementById('fixOptions');
     grid.innerHTML = '';
-    opts.forEach(o => {
-      const b = document.createElement('button');
-      b.className = 'opt-btn len-' + Math.min(5, o.length);
-      b.textContent = o;
-      b.onclick = () => onFixQuizPick(o, b);
-      grid.appendChild(b);
-    });
+    if (wpObj) {
+      grid.className = 'options-grid single-col';
+      const opts = buildWpDistractors(wpObj, state.wpList);
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn len-long';
+        b.textContent = o.jp + '（' + o.meaning + '）';
+        b.onclick = () => { if (!state.fixAnswered) { state.fixAnswered = true; b.classList.add(o.jp === t ? 'correct' : 'wrong'); finishFixStep(o.jp === t); } };
+        grid.appendChild(b);
+      });
+    } else {
+      grid.className = 'options-grid';
+      const units = state.kanaByChar[t] ? [state.kanaByChar[t]] : Array.from(t).map(c => state.kanaByChar[c]).filter(Boolean);
+      const fakeItem = formatKanaUnits(units.length ? units : [state.kanaList[0]]);
+      const opts = buildKanaDistractors(fakeItem);
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn ' + (o.units.length === 1 ? 'len-1' : 'len-long');
+        b.textContent = o.text;
+        b.onclick = () => { if (!state.fixAnswered) { state.fixAnswered = true; b.classList.add(o.text === t ? 'correct' : 'wrong'); finishFixStep(o.text === t); } };
+        grid.appendChild(b);
+      });
+    }
   }
-  if (state.autoSpeak) speakText(targetText);
+  if (state.autoSpeak) speakText(t);
 }
 
-function handleFixOutcome(isOk, detailHtml) {
-  const t = state.currentFixItem.text;
+function finishFixStep(isOk, customHtml) {
+  const t = state.currentFix.text;
+  const need = cfgNum('FIX_STREAK_TO_CLEAR', 2);
   const fb = document.getElementById('fixFeedback');
   if (isOk) {
     state.fixQueue[t].streak++;
     vibrate(25);
-    if (state.fixQueue[t].streak >= 2) {
+    if (state.fixQueue[t].streak >= need) {
       delete state.fixQueue[t];
-      showToast('🎉 「' + t + '」已連對 2 次，修正完成！');
+      showToast('🎉 「' + t + '」連對 ' + need + ' 次，修正完成！');
     } else {
-      // 放到隊列最後再測一次確認記憶
       const copy = state.fixQueue[t];
       delete state.fixQueue[t];
       state.fixQueue[t] = copy;
     }
     fb.className = 'feedback show ok';
-    fb.innerHTML = detailHtml || ('✅ 正確！「' + t + '」進度 +1');
+    fb.innerHTML = customHtml || ('✅ 正確！「' + t + '」修正進度 +1');
   } else {
     state.fixQueue[t].streak = 0;
     vibrate([60, 40, 60]);
     fb.className = 'feedback show err';
-    fb.innerHTML = detailHtml || ('❌ 沒關係，再聽一次「' + t + '」（' + formatRomajiStr(t) + '）');
+    fb.innerHTML = customHtml || ('❌ 沒關係，再聽一次「' + t + '」');
     speakText(t);
   }
   saveFixQueue();
-  setTimeout(() => { if (state.tab === 'fix') renderFixView(); }, isOk ? 900 : 1800);
+  setTimeout(() => { if (state.tab === 'fix') renderFixView(); }, isOk ? 800 : 1600);
 }
 
-function onFixQuizPick(picked, btnEl) {
-  if (state.fixAnswered) return;
-  state.fixAnswered = true;
-  const t = state.currentFixItem.text;
-  const isOk = picked === t;
-  btnEl.classList.add(isOk ? 'correct' : 'wrong');
-  handleFixOutcome(isOk);
+// ==================== 11. 分頁 5：91 音表＋自選多行循環自動朗讀 ====================
+function getAllGroups() {
+  return Array.from(new Set(state.kanaList.map(k => k.group)));
+}
+function getRowsByGroup(group) {
+  const list = group === '全部' ? state.kanaList : state.kanaList.filter(k => k.group === group);
+  return Array.from(new Set(list.map(k => k.row)));
 }
 
-// ==================== 12. 分頁 4：基本五十音互動熱力表 ====================
-function renderChart() {
+function renderChartView() {
+  const groups = ['全部'].concat(getAllGroups());
+  const gBox = document.getElementById('chartGroupChips');
+  gBox.innerHTML = '';
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm' + (state.chartGroup === g ? ' active' : '');
+    b.textContent = g;
+    b.onclick = () => { state.chartGroup = g; renderChartView(); };
+    gBox.appendChild(b);
+  });
+
+  const rows = getRowsByGroup(state.chartGroup);
   const grid = document.getElementById('chartGrid');
   grid.innerHTML = '';
-  CHART_LAYOUT.forEach(([rowName, chars]) => {
+
+  rows.forEach(rowName => {
+    const rowItems = state.kanaList.filter(k => k.row === rowName);
     const rowDiv = document.createElement('div');
     rowDiv.className = 'chart-row';
 
-    const playBtn = document.createElement('button');
-    playBtn.className = 'row-play-btn';
-    playBtn.textContent = '▶ ' + rowName.replace('行', '');
-    playBtn.onclick = () => playFullRow(rowName, chars.filter(Boolean), playBtn);
-    rowDiv.appendChild(playBtn);
+    // 多選勾選框（供循環自動朗讀使用）
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.className = 'row-chk';
+    chk.checked = state.chartCheckedRows.includes(rowName);
+    chk.onchange = () => {
+      if (chk.checked) { if (!state.chartCheckedRows.includes(rowName)) state.chartCheckedRows.push(rowName); }
+      else state.chartCheckedRows = state.chartCheckedRows.filter(x => x !== rowName);
+      savePrefs();
+    };
+    rowDiv.appendChild(chk);
 
-    chars.forEach(ch => {
+    // 單行朗讀鈕
+    const pBtn = document.createElement('button');
+    pBtn.className = 'row-play-btn';
+    pBtn.dataset.row = rowName;
+    pBtn.textContent = '▶ ' + rowName.replace('行', '');
+    pBtn.onclick = () => playSingleRow(rowName, rowItems, pBtn);
+    rowDiv.appendChild(pBtn);
+
+    // 1~5 格
+    for (let col = 1; col <= 5; col++) {
+      const kObj = rowItems.find(x => Number(x.col) === col);
       const cell = document.createElement('button');
-      cell.className = 'kana-cell' + (ch ? '' : ' empty');
-      if (ch) {
-        cell.dataset.kana = ch;
-        const st = state.statsMap[ch];
+      cell.className = 'kana-cell' + (kObj ? '' : ' empty');
+      if (kObj) {
+        cell.dataset.kana = kObj.kana;
+        const st = state.statsMap[kObj.kana];
         if (st && st.attempts > 0) {
-          const errRate = st.errors / st.attempts;
-          if (errRate >= 0.25 || st.avgMs > 1800) cell.classList.add('heat-red');
-          else if (st.avgMs > 1200 || errRate > 0.08) cell.classList.add('heat-yellow');
+          const er = st.errors / st.attempts;
+          if (er >= 0.25 || st.avgMs > 1800) cell.classList.add('heat-red');
+          else if (er > 0.08 || st.avgMs > 1200) cell.classList.add('heat-yellow');
           else cell.classList.add('heat-green');
         }
-        const obj = state.kanaByChar[ch];
-        cell.innerHTML = '<span class="cell-k">' + ch + '</span><span class="cell-r">' + (obj ? obj.romaji : '') + '</span>';
-        cell.onclick = () => onChartCellClick(ch, cell);
+        cell.innerHTML = '<span class="cell-k">' + kObj.kana + '</span><span class="cell-r">' + kObj.romaji + '</span>';
+        cell.onclick = () => {
+          stopChartLoop();
+          highlightChartCell(kObj);
+          speakText(kObj.kana);
+        };
       }
       rowDiv.appendChild(cell);
-    });
+    }
     grid.appendChild(rowDiv);
   });
 }
 
-function onChartCellClick(ch, cellEl) {
-  state.rowPlayAbort = true;
+function highlightChartCell(kObj) {
   document.querySelectorAll('.kana-cell.speaking').forEach(c => c.classList.remove('speaking'));
-  cellEl.classList.add('speaking');
-  setTimeout(() => cellEl.classList.remove('speaking'), 500);
-
-  const obj = state.kanaByChar[ch];
-  const st = state.statsMap[ch];
-  document.getElementById('cdMain').textContent = ch + ' ' + (obj ? obj.romaji + ' / 「' + obj.zhHint + '」 / 平：' + obj.hiragana : '');
-  document.getElementById('cdTip').textContent = (obj ? '💡 ' + obj.tip : '') +
-    (st ? '（作答 ' + st.attempts + ' 次，平均 ' + st.avgMs + 'ms）' : '（尚未測驗）');
-  speakText(ch);
+  const cell = document.querySelector('.kana-cell[data-kana="' + kObj.kana + '"]');
+  if (cell) {
+    cell.classList.add('speaking');
+    cell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const st = state.statsMap[kObj.kana];
+  document.getElementById('cdMain').textContent =
+    kObj.kana + '　' + kObj.romaji + ' / 「' + kObj.zhHint + '」 / 平：' + kObj.hiragana;
+  document.getElementById('cdTip').textContent =
+    '💡 ' + kObj.tip + (st ? '（作答 ' + st.attempts + ' 次，平均 ' + st.avgMs + 'ms）' : '');
 }
 
-async function playFullRow(rowName, chars, btnEl) {
-  state.rowPlayAbort = true;
-  await new Promise(r => setTimeout(r, 80));
-  state.rowPlayAbort = false;
+function stopChartLoop() {
+  state.chartLooping = false;
+  state.chartAbortToken++;
+  stopAllAudio();
+  document.getElementById('btnChartLoop').classList.remove('active');
+  document.getElementById('btnChartLoop').textContent = '🔁 循環自動朗讀';
+  document.querySelectorAll('.row-play-btn.playing').forEach(b => b.classList.remove('playing'));
+  document.querySelectorAll('.kana-cell.speaking').forEach(c => c.classList.remove('speaking'));
+}
 
-  document.querySelectorAll('.row-play-btn').forEach(b => b.classList.remove('playing'));
+async function playSingleRow(rowName, items, btnEl) {
+  stopChartLoop();
+  const myToken = state.chartAbortToken;
   btnEl.classList.add('playing');
-  document.getElementById('cdMain').textContent = '▶ 正在朗讀：' + rowName;
-  document.getElementById('cdTip').textContent = chars.map(c => c + '(' + (state.kanaByChar[c]?.romaji || '') + ')').join(' → ');
-
-  for (const ch of chars) {
-    if (state.rowPlayAbort) break;
-    const cell = document.querySelector('.kana-cell[data-kana="' + ch + '"]');
-    if (cell) cell.classList.add('speaking');
-    await speakText(ch);
-    await new Promise(r => setTimeout(r, 320));
-    if (cell) cell.classList.remove('speaking');
+  const gap = cfgNum('CHART_LOOP_GAP_MS', 550);
+  for (const kObj of items) {
+    if (state.chartAbortToken !== myToken) break;
+    highlightChartCell(kObj);
+    await speakText(kObj.kana);
+    await new Promise(r => setTimeout(r, gap));
   }
   btnEl.classList.remove('playing');
 }
 
-// ==================== 13. GAS API 連線與資料同步 ====================
+async function toggleChartMultiLoop() {
+  if (state.chartLooping) { stopChartLoop(); return; }
+  const targetRows = state.chartCheckedRows.length ? state.chartCheckedRows : getRowsByGroup(state.chartGroup);
+  const baseList = state.kanaList.filter(k => targetRows.includes(k.row));
+  if (!baseList.length) { showToast('請先勾選至少一行'); return; }
+
+  state.chartLooping = true;
+  state.chartAbortToken++;
+  const myToken = state.chartAbortToken;
+  const loopBtn = document.getElementById('btnChartLoop');
+  loopBtn.classList.add('active');
+  loopBtn.textContent = '⏸ 循環朗讀中（點我停止）';
+  showToast('🔁 開始循環朗讀 ' + targetRows.length + ' 行（共 ' + baseList.length + ' 音）');
+
+  let round = 1;
+  while (state.chartLooping && state.chartAbortToken === myToken) {
+    const seq = state.chartShuffle ? baseList.slice().sort(() => Math.random() - 0.5) : baseList;
+    const gap = cfgNum('CHART_LOOP_GAP_MS', 550);
+    for (const kObj of seq) {
+      if (!state.chartLooping || state.chartAbortToken !== myToken) break;
+      highlightChartCell(kObj);
+      document.getElementById('cdTip').textContent = '[第 ' + round + ' 輪循環] 💡 ' + kObj.tip;
+      await speakText(kObj.kana);
+      await new Promise(r => setTimeout(r, gap));
+    }
+    round++;
+  }
+}
+
+// ==================== 12. 動態設定 UI 與 GAS API 同步 ====================
+function renderAutoChips() {
+  const slow = cfgNum('AUTO_MS_SLOW', 4500);
+  const med = cfgNum('AUTO_MS_MED', 2800);
+  const fast = cfgNum('AUTO_MS_FAST', 1600);
+  const box = document.getElementById('autoChips');
+  box.innerHTML = '';
+  [
+    [0, '關閉(手動)'],
+    [slow, '慢(' + (slow/1000).toFixed(1) + '秒)'],
+    [med, '中(' + (med/1000).toFixed(1) + '秒)'],
+    [fast, '快(' + (fast/1000).toFixed(1) + '秒)']
+  ].forEach(([ms, label]) => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm' + (state.autoMs === ms ? ' active' : '');
+    b.textContent = label;
+    b.onclick = () => {
+      state.autoMs = ms; savePrefs(); renderAutoChips(); updateSummaryText();
+      if (state.tab === 'quiz') renderQuizCurrent();
+      if (state.tab === 'wp') renderWpCurrent();
+    };
+    box.appendChild(b);
+  });
+}
+
+function renderGroupAndRowPills() {
+  const groups = getAllGroups();
+  if (!groups.includes(state.activeGroup)) state.activeGroup = groups[0] || '清音';
+  const gBox = document.getElementById('groupFilterChips');
+  gBox.innerHTML = '';
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm' + (state.activeGroup === g ? ' active' : '');
+    b.textContent = g;
+    b.onclick = () => { state.activeGroup = g; renderGroupAndRowPills(); };
+    gBox.appendChild(b);
+  });
+
+  const rows = getRowsByGroup(state.activeGroup);
+  const pBox = document.getElementById('rowPills');
+  pBox.innerHTML = '';
+  rows.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (state.selectedRows.includes(r) ? ' on' : '');
+    b.textContent = r.replace('行', '');
+    b.onclick = () => {
+      if (state.selectedRows.includes(r)) {
+        if (state.selectedRows.length > 1) state.selectedRows = state.selectedRows.filter(x => x !== r);
+      } else state.selectedRows.push(r);
+      savePrefs(); renderGroupAndRowPills(); updateSummaryText();
+    };
+    pBox.appendChild(b);
+  });
+  updateSummaryText();
+}
+
+function updateSpeedBtn() {
+  document.getElementById('btnSpeed').textContent = '語速 ' + (state.speeds[state.speedIdx] || 0.85) + 'x';
+}
+
+function updateSummaryText() {
+  const autoLbl = state.autoMs === 0 ? '手動' : (state.autoMs >= 4000 ? '慢切' : state.autoMs >= 2400 ? '中切' : '快切');
+  document.getElementById('summaryText').textContent =
+    '已選 ' + state.selectedRows.length + ' 行（' + getActiveKanaPool().length + '音）｜' + state.charLen + '字｜' + autoLbl;
+}
+
 async function loadFromGasApi() {
   if (!state.apiUrl) return;
   try {
-    document.getElementById('statusBadge').textContent = '⏳ 連線試算表中...';
-    const res = await fetch(state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'action=getData');
+    document.getElementById('statusBadge').textContent = '⏳ 同步 6 張參數表中...';
+    const url = state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'action=getData';
+    const res = await fetch(url);
     const data = await res.json();
-    if (!data || !data.ok) throw new Error(data?.error || 'API 回傳異常');
+    if (!data || !data.ok) throw new Error(data?.error || 'API 回傳錯誤');
 
     if (data.kanaList?.length) state.kanaList = data.kanaList;
-    if (data.wordList?.length) state.wordList = data.wordList;
+    if (data.wpList?.length) state.wpList = data.wpList;
+    if (data.whitelistMap) state.whitelistMap = data.whitelistMap;
+    if (data.config) state.config = Object.assign({}, DEFAULT_CFG, data.config);
     if (data.statsMap) {
       state.statsMap = Object.assign({}, state.statsMap, data.statsMap);
-      localStorage.setItem('kk_stats_local', JSON.stringify(state.statsMap));
+      localStorage.setItem('kk_stats_v3', JSON.stringify(state.statsMap));
     }
     if (data.bestScores) state.bestScores = data.bestScores;
     state.hasCloudTTS = Boolean(data.hasCloudTTS);
 
-    rebuildMap();
+    localStorage.setItem('kk_v3_cache', JSON.stringify({
+      kanaList: state.kanaList, wpList: state.wpList, whitelistMap: state.whitelistMap,
+      config: state.config, bestScores: state.bestScores, hasCloudTTS: state.hasCloudTTS
+    }));
+
+    rebuildMaps();
+    applyConfigParams();
+    renderGroupAndRowPills();
+    renderWpFilters();
     updateStatusBadge();
     updateHUD();
-    renderChart();
-    showToast('☁️ 已同步 Google Sheets（' + state.kanaList.length + '字）');
+    if (state.tab === 'chart') renderChartView();
+    showToast('☁️ V3 同步成功：' + state.kanaList.length + ' 音＋' + state.wpList.length + ' 筆 WP 詞庫');
   } catch (err) {
-    document.getElementById('statusBadge').textContent = '⚠️ API 連線失敗（改用本機字庫）';
-    showToast('連線失敗：' + err.message);
+    document.getElementById('statusBadge').textContent = '⚠️ API 失敗（使用快取）';
+    showToast('同步失敗：' + err.message);
   }
 }
 
 async function syncToSheets() {
-  if (!state.apiUrl) { showToast('尚未設定 GAS API 網址（點右上 ⚙️）'); return; }
-  if (state.pendingCount === 0) { showToast('目前沒有新紀錄需要同步'); return; }
-
+  if (!state.apiUrl) { showToast('請先點右上 ⚙️ 貼上 GAS /exec 網址'); return; }
+  if (state.pendingCount === 0) { showToast('目前沒有新紀錄待同步'); return; }
   const payload = JSON.parse(JSON.stringify(state.pendingBatch));
   state.pendingBatch = {}; state.pendingCount = 0;
   document.getElementById('btnSync').textContent = '同步中...';
-
   try {
     const res = await fetch(state.apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'saveBatch', batch: payload })
     });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error);
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
     document.getElementById('btnSync').textContent = '已同步 ✓';
-    setTimeout(() => document.getElementById('btnSync').textContent = '同步(' + state.pendingCount + ')', 1500);
+    setTimeout(() => document.getElementById('btnSync').textContent = '同步(' + state.pendingCount + ')', 1400);
   } catch (e) {
     Object.keys(payload).forEach(k => {
       if (!state.pendingBatch[k]) state.pendingBatch[k] = payload[k];
@@ -1483,103 +2159,72 @@ async function syncToSheets() {
   }
 }
 
-// ==================== 14. UI 綁定與同步 ====================
-function updateSpeedBtn() {
-  document.getElementById('btnSpeed').textContent = '語速 ' + SPEEDS[state.speedIdx] + 'x';
-}
-function updateSummaryText() {
-  const autoLabel = state.autoMs === 0 ? '手動' : (state.autoMs >= 4000 ? '慢切' : state.autoMs >= 2500 ? '中切' : '快切');
-  const lenLabel = state.charLen === 'word' ? '外來語' : state.charLen + '字';
-  document.getElementById('summaryText').textContent =
-    '範圍：' + state.selectedRows.map(r => r[0]).join('・') + '行｜' + lenLabel + '｜' + autoLabel;
-}
-function renderRowPills() {
-  const box = document.getElementById('rowPills');
-  box.innerHTML = '';
-  ALL_ROWS.forEach(r => {
-    const b = document.createElement('button');
-    b.className = 'pill' + (state.selectedRows.includes(r) ? ' on' : '');
-    b.textContent = r[0];
-    b.onclick = () => {
-      if (state.selectedRows.includes(r)) {
-        if (state.selectedRows.length > 1) state.selectedRows = state.selectedRows.filter(x => x !== r);
-      } else state.selectedRows.push(r);
-      savePrefs(); renderRowPills(); updateSummaryText();
-    };
-    box.appendChild(b);
-  });
-  updateSummaryText();
-}
-
+// ==================== 13. 事件綁定 ====================
 function bindEvents() {
-  // 主分頁切換
   document.querySelectorAll('.tab').forEach(t => {
     t.onclick = () => {
-      clearAutoTimers();
-      state.rowPlayAbort = true;
+      clearAutoTimers(); stopRecognition(); stopChartLoop();
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
       state.tab = t.dataset.tab;
-      ['Quiz','Speech','Fix','Chart'].forEach(name => {
-        document.getElementById('view' + name).classList.toggle('hidden', state.tab !== name.toLowerCase());
+      ['Quiz','Wp','Speech','Fix','Chart'].forEach(n => {
+        document.getElementById('view' + n).classList.toggle('hidden', state.tab !== n.toLowerCase());
       });
       if (state.tab === 'quiz') { if (state.quizIdx < 0) nextQuiz(true); else renderQuizCurrent(); }
-      if (state.tab === 'speech') { if (state.speechIdx < 0) nextSpeech(true); else renderSpeechCurrent(); }
+      if (state.tab === 'wp') { if (state.wpIdx < 0) nextWp(true); else renderWpCurrent(); }
+      if (state.tab === 'speech') { if (state.spIdx < 0) nextSpeech(true, false); else renderSpeechCurrent(false); }
       if (state.tab === 'fix') renderFixView();
-      if (state.tab === 'chart') renderChart();
+      if (state.tab === 'chart') renderChartView();
     };
   });
 
-  // 6 級語速循環切換
   document.getElementById('btnSpeed').onclick = () => {
-    state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+    state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
     updateSpeedBtn(); savePrefs();
-    showToast('語速已設為 ' + SPEEDS[state.speedIdx] + 'x');
+    showToast('語速：' + state.speeds[state.speedIdx] + 'x');
   };
 
-  // 設定面板開關與固定勾選
   document.getElementById('panelToggle').onclick = () => document.getElementById('panelBody').classList.toggle('hidden');
-  const bindChk = (id, key) => {
+
+  const bindChk = (id, key, onChangeExtra) => {
     const el = document.getElementById(id);
-    el.checked = state[key];
-    el.onchange = () => {
-      state[key] = el.checked; savePrefs();
-      if (state.tab === 'quiz' && state.quizHistory[state.quizIdx]) {
-        document.getElementById('quizHint').textContent = buildHintLine(state.quizHistory[state.quizIdx].item, state.quizAnswered);
-      }
-      if (state.tab === 'speech' && state.speechHistory[state.speechIdx]) {
-        document.getElementById('speechHint').textContent = buildHintLine(state.speechHistory[state.speechIdx], false);
-      }
-    };
+    el.checked = Boolean(state[key]);
+    el.onchange = () => { state[key] = el.checked; savePrefs(); if (onChangeExtra) onChangeExtra(); };
   };
   bindChk('chkAutoSpeak', 'autoSpeak');
-  bindChk('chkShowRomaji', 'showRomaji');
-  bindChk('chkShowZh', 'showZh');
+  bindChk('chkShowRomaji', 'showRomaji', () => {
+    if (state.tab === 'quiz' && state.quizHistory[state.quizIdx]) {
+      document.getElementById('quizHint').textContent = buildKanaHint(state.quizHistory[state.quizIdx].item, state.quizAnswered);
+    }
+    if (state.tab === 'wp') renderWpCurrent();
+    if (state.tab === 'speech') renderSpeechCurrent(false);
+  });
+  bindChk('chkShowZh', 'showZh', () => {
+    if (state.tab === 'quiz' && state.quizHistory[state.quizIdx]) {
+      document.getElementById('quizHint').textContent = buildKanaHint(state.quizHistory[state.quizIdx].item, state.quizAnswered);
+    }
+  });
   bindChk('chkShowHira', 'showHira');
   bindChk('chkDDA', 'ddaEnabled');
+  bindChk('chkHandsFree', 'handsFree', () => {
+    if (!state.handsFree) stopRecognition();
+    else showToast('已開啟免手點，點一次 🎤 即開始自動連刷');
+  });
+  bindChk('chkShadowMode', 'shadowMode');
   bindChk('chkVoiceAutoNext', 'voiceAutoNext');
+  bindChk('chkChartShuffle', 'chartShuffle');
 
-  // 字數、自動切換、挑戰模式按鈕
   document.querySelectorAll('#lenChips button').forEach(b => {
-    b.classList.toggle('active', b.dataset.len === state.charLen);
+    b.classList.toggle('active', Number(b.dataset.len) === state.charLen);
     b.onclick = () => {
       document.querySelectorAll('#lenChips button').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
-      state.charLen = b.dataset.len; savePrefs(); updateSummaryText();
+      state.charLen = Number(b.dataset.len); savePrefs(); updateSummaryText();
       if (state.tab === 'quiz') nextQuiz(true);
-      if (state.tab === 'speech') nextSpeech(true);
+      if (state.tab === 'speech' && state.spSource === 'kana') nextSpeech(true, false);
     };
   });
-  document.querySelectorAll('#autoChips button').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.auto) === state.autoMs);
-    b.onclick = () => {
-      document.querySelectorAll('#autoChips button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      state.autoMs = Number(b.dataset.auto); savePrefs(); updateSummaryText();
-      if (state.tab === 'quiz') renderQuizCurrent();
-      if (state.tab === 'speech') renderSpeechCurrent();
-    };
-  });
+
   document.querySelectorAll('#gameChips button').forEach(b => {
     b.onclick = () => {
       document.querySelectorAll('#gameChips button').forEach(x => x.classList.remove('active'));
@@ -1588,19 +2233,71 @@ function bindEvents() {
     };
   });
 
-  // 行別快捷
-  document.getElementById('btnRows3').onclick = () => { state.selectedRows = ['ア行','カ行','サ行']; savePrefs(); renderRowPills(); };
-  document.getElementById('btnRowsAll').onclick = () => { state.selectedRows = ALL_ROWS.slice(); savePrefs(); renderRowPills(); };
-  document.getElementById('btnRowsOne').onclick = () => { state.selectedRows = ['ア行']; savePrefs(); renderRowPills(); };
+  document.getElementById('btnRows3').onclick = () => { state.selectedRows = ['ア行','カ行','サ行']; savePrefs(); renderGroupAndRowPills(); };
+  document.getElementById('btnRowsSeion').onclick = () => { state.selectedRows = getRowsByGroup('清音'); savePrefs(); renderGroupAndRowPills(); };
+  document.getElementById('btnRowsAll').onclick = () => { state.selectedRows = getRowsByGroup('全部'); savePrefs(); renderGroupAndRowPills(); };
 
-  // 聽音選字導航
+  // Quiz nav
   document.getElementById('btnQuizPlay').onclick = () => { const e = state.quizHistory[state.quizIdx]; if (e) speakText(e.item.text); };
   document.getElementById('btnQuizReplay').onclick = () => { const e = state.quizHistory[state.quizIdx]; if (e) speakText(e.item.text); };
   document.getElementById('btnQuizPrev').onclick = prevQuiz;
   document.getElementById('btnQuizNext').onclick = () => nextQuiz(false);
   document.getElementById('btnQuizSkip').onclick = skipQuiz;
 
-  // 口說辨識導航與門檻滑桿
+  // WP tab controls
+  document.querySelectorAll('#wpDirChips button[data-wpdir]').forEach(b => {
+    b.classList.toggle('active', b.dataset.wpdir === state.wpDir);
+    b.onclick = () => {
+      document.querySelectorAll('#wpDirChips button[data-wpdir]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.wpDir = b.dataset.wpdir; savePrefs(); renderWpCurrent();
+    };
+  });
+  document.getElementById('btnWpFilterToggle').onclick = () => document.getElementById('wpFilterBody').classList.toggle('hidden');
+  document.querySelectorAll('#wpLenChips button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#wpLenChips button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.wpLenFilter = b.dataset.wplen; nextWp(true);
+    };
+  });
+  document.getElementById('btnWpSeg').onclick = () => {
+    const w = state.wpHistory[state.wpIdx]?.item;
+    if (!w) return;
+    state.wpShowSeg = !state.wpShowSeg;
+    document.getElementById('wpPrompt').textContent = state.wpShowSeg ? w.seg : w.jp;
+  };
+  document.getElementById('btnWpCardReveal').onclick = revealWpCardNote;
+  document.getElementById('btnWpCardKnow').onclick = () => {
+    const w = state.wpHistory[state.wpIdx]?.item;
+    if (w) recordResult(w.jp, true, Math.round(performance.now() - state.qStartTime), '', 'wp');
+    nextWp(false);
+  };
+  document.getElementById('btnWpCardFix').onclick = () => {
+    const w = state.wpHistory[state.wpIdx]?.item;
+    if (w) { recordResult(w.jp, false, 3000, '字卡不熟', 'wp'); showToast('已記進「修正」'); }
+    nextWp(false);
+  };
+  document.getElementById('btnWpPrev').onclick = prevWp;
+  document.getElementById('btnWpNext').onclick = () => nextWp(false);
+  document.getElementById('btnWpReplay').onclick = () => { const w = state.wpHistory[state.wpIdx]?.item; if (w) speakText(w.jp); };
+  document.getElementById('btnWpSkip').onclick = skipWp;
+
+  // Speech controls
+  document.querySelectorAll('#spSrcChips button').forEach(b => {
+    b.classList.toggle('active', b.dataset.spsrc === state.spSource);
+    b.onclick = () => {
+      document.querySelectorAll('#spSrcChips button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.spSource = b.dataset.spsrc; savePrefs(); nextSpeech(true, false);
+    };
+  });
+  document.getElementById('btnSpSeg').onclick = () => {
+    const it = state.spHistory[state.spIdx];
+    if (!it) return;
+    state.spShowSeg = !state.spShowSeg;
+    document.getElementById('speechKana').textContent = state.spShowSeg ? it.seg : it.text;
+  };
   const simSlider = document.getElementById('simSlider');
   simSlider.value = state.simThreshold;
   document.getElementById('simVal').textContent = state.simThreshold + '%';
@@ -1609,9 +2306,10 @@ function bindEvents() {
     document.getElementById('simVal').textContent = state.simThreshold + '%';
     savePrefs();
   };
-  document.querySelectorAll('[data-sim]').forEach(b => {
+  document.querySelectorAll('#simPresets button').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.sim) === state.simThreshold);
     b.onclick = () => {
-      document.querySelectorAll('[data-sim]').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#simPresets button').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       state.simThreshold = Number(b.dataset.sim);
       simSlider.value = state.simThreshold;
@@ -1619,66 +2317,54 @@ function bindEvents() {
       savePrefs();
     };
   });
-
   document.getElementById('btnMic').onclick = () => {
-    const item = state.speechHistory[state.speechIdx];
-    if (!item) return;
-    startSpeechRecognition(
-      item.text,
-      res => {
-        const pass = res.score >= state.simThreshold;
-        const ms = Math.round(performance.now() - state.qStartTime);
-        recordResult(item.text, pass, ms, false);
-        document.getElementById('speechResult').innerHTML =
-          '<div style="font-weight:700; color:' + (pass ? '#86efac' : '#fca5a5') + ';">' +
-            (pass ? '✅ 合格過關！' : '❌ 差一點點（已加入逐一修正）') + ' 相似度 ' + res.score + '%（門檻 ' + state.simThreshold + '%）' +
-          '</div>' +
-          '<div>聽到：<strong>' + (res.heard || '（無內容）') + '</strong>（拼音：' + (res.heardRomaji || '-') + '）</div>' +
-          '<div>目標：' + item.text + '（寬鬆拼音：' + res.targetRomaji + '）</div>';
-        document.getElementById('micStatus').textContent = pass ? '🎉 唸得很清楚！' : '可按「聽範音」核對後再試一次';
-        if (pass && state.voiceAutoNext) {
-          scheduleAutoAdvance('speechAutoBar', () => { if (state.tab === 'speech') nextSpeech(false); }, 1000);
-        }
-      },
-      document.getElementById('btnMic'),
-      document.getElementById('micStatus')
-    );
+    const it = state.spHistory[state.spIdx];
+    if (!it) return;
+    if (state.isRecording) { stopRecognition(); document.getElementById('micStatus').textContent = '已暫停收音'; return; }
+    runSpeechCycle(it);
   };
-  document.getElementById('btnSpPlay').onclick = () => { const it = state.speechHistory[state.speechIdx]; if (it) speakText(it.text); };
+  document.getElementById('btnSpPlay').onclick = () => { const it = state.spHistory[state.spIdx]; if (it) speakText(it.text); };
   document.getElementById('btnSpPrev').onclick = prevSpeech;
-  document.getElementById('btnSpNext').onclick = () => nextSpeech(false);
+  document.getElementById('btnSpNext').onclick = () => nextSpeech(false, state.handsFree);
   document.getElementById('btnSpSkip').onclick = skipSpeech;
 
-  // 逐一修正控制
+  // Fix controls
   document.getElementById('btnFixModeToggle').onclick = () => {
     state.fixSubMode = state.fixSubMode === 'quiz' ? 'speech' : 'quiz';
-    document.getElementById('btnFixModeToggle').textContent = '切換：' + (state.fixSubMode === 'quiz' ? '聽音選字' : '口說辨識');
+    document.getElementById('btnFixModeToggle').textContent = '切換：' + (state.fixSubMode === 'quiz' ? '選答修正' : '口說修正');
     renderFixView();
   };
-  document.getElementById('btnFixPlay').onclick = () => { if (state.currentFixItem) speakText(state.currentFixItem.text); };
+  document.getElementById('btnFixPlay').onclick = () => { if (state.currentFix) speakText(state.currentFix.text); };
   document.getElementById('btnFixMic').onclick = () => {
-    if (!state.currentFixItem) return;
-    const t = state.currentFixItem.text;
-    startSpeechRecognition(
-      t,
-      res => {
-        const pass = res.score >= state.simThreshold;
-        handleFixOutcome(pass, (pass ? '✅ 語音合格！' : '❌ 未達門檻：') + ' 聽到「' + res.heard + '」（相似度 ' + res.score + '%）');
-      },
-      document.getElementById('btnFixMic'),
-      document.getElementById('fixSpeechBox')
-    );
+    if (!state.currentFix) return;
+    const t = state.currentFix.text;
+    startRecognition(t, {
+      micBtnEl: document.getElementById('btnFixMic'),
+      statusEl: document.getElementById('fixSpeechBox'),
+      onOutcome: (res, alts, isPass) => {
+        finishFixStep(isPass, (isPass ? '✅ 口說合格！' : '❌ 未達門檻：') + '聽到「' + res.heard + '」（' + res.score + '%）');
+      }
+    });
   };
 
-  // 五十音表停止鈕
-  document.getElementById('btnChartStop').onclick = () => {
-    state.rowPlayAbort = true;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    state.globalAudio.pause();
-    document.querySelectorAll('.row-play-btn').forEach(b => b.classList.remove('playing'));
+  // Chart multi-row loop controls
+  document.getElementById('btnChartLoop').onclick = toggleChartMultiLoop;
+  document.getElementById('btnChartStop').onclick = stopChartLoop;
+  document.getElementById('btnChartSelGroup').onclick = () => {
+    const rows = getRowsByGroup(state.chartGroup);
+    rows.forEach(r => { if (!state.chartCheckedRows.includes(r)) state.chartCheckedRows.push(r); });
+    savePrefs(); renderChartView();
+  };
+  document.getElementById('btnChartSelAll').onclick = () => {
+    state.chartCheckedRows = getRowsByGroup('全部');
+    savePrefs(); renderChartView();
+  };
+  document.getElementById('btnChartSelClear').onclick = () => {
+    state.chartCheckedRows = [];
+    savePrefs(); renderChartView();
   };
 
-  // 同步與設定視窗
+  // Sync & Settings modal
   document.getElementById('btnSync').onclick = syncToSheets;
   document.getElementById('btnSettings').onclick = () => {
     document.getElementById('inpApiUrl').value = state.apiUrl;
@@ -1690,23 +2376,21 @@ function bindEvents() {
     localStorage.setItem('kk_api_url', state.apiUrl);
     document.getElementById('settingsModal').classList.add('hidden');
     if (state.apiUrl) loadFromGasApi();
-    else { state.hasCloudTTS = false; updateStatusBadge(); showToast('已切為本機離線模式'); }
+    else { state.hasCloudTTS = false; updateStatusBadge(); showToast('已切為離線模式'); }
   };
-  document.getElementById('btnTestSoundModal').onclick = () => speakText('あ、い、う、え、お');
-  document.getElementById('btnClearFix').onclick = () => {
-    state.fixQueue = {}; saveFixQueue(); renderFixView(); showToast('已清空待修正清單');
-  };
-  document.getElementById('btnResetDaily').onclick = () => {
-    state.dailyCount = 0; localStorage.setItem('kk_daily_count', '0'); updateHUD(); showToast('已重置今日計數');
-  };
+  document.getElementById('btnTestSoundModal').onclick = () => speakText('トキノミノル');
+  document.getElementById('btnClearFix').onclick = () => { state.fixQueue = {}; saveFixQueue(); renderFixView(); showToast('已清空待修正清單'); };
+  document.getElementById('btnResetDaily').onclick = () => { state.dailyCount = 0; localStorage.setItem('kk_daily_v3', '0'); updateHUD(); showToast('已重置今日計數'); };
 }
 
-// ==================== 15. 啟動 ====================
-rebuildMap();
+// ==================== 14. 啟動 ====================
+loadCachedSheetData();
 loadPrefs();
+rebuildMaps();
+applyConfigParams();
 initVoices();
-updateSpeedBtn();
-renderRowPills();
+renderGroupAndRowPills();
+renderWpFilters();
 saveFixQueue();
 updateHUD();
 bindEvents();
