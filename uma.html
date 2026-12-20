@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>🎀 賽馬娘 133 位視覺聽說專頁 V3.6.1</title>
+  <title>🎀 賽馬娘 133 位視覺聽說專頁 V3.6.2</title>
   <style>
     :root {
       --bg:#0f172a; --card:#1e293b; --card2:#273549; --border:#334155;
@@ -15,7 +15,7 @@
     html, body {
       margin:0; padding:0; background:var(--bg); color:var(--text);
       font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Noto Sans JP",sans-serif;
-      touch-action:manipulation; min-height:100dvh;
+      touch-action:manipulation; min-height:100dvh; overflow-anchor:none;
     }
     .app {
       max-width:580px; margin:0 auto; min-height:100dvh;
@@ -77,19 +77,19 @@
     .stage { flex:1; display:flex; flex-direction:column; gap:8px; }
     .card {
       background:var(--card); border:1px solid var(--border); border-radius:15px;
-      padding:12px; text-align:center; position:relative; overflow:hidden;
+      padding:10px 12px; text-align:center; position:relative; overflow:hidden;
     }
     .auto-bar-wrap { position:absolute; top:0; left:0; right:0; height:4px; background:transparent; }
     .auto-bar { height:100%; width:0%; background:var(--pink); transition:width 0.08s linear; }
     .meta-row { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); gap:6px; flex-wrap:wrap; }
 
-    /* 立繪主框 */
+    /* 立繪主框（嚴格鎖定固定高度，切換下一題絕不跳動） */
     .portrait-wrap {
-      width:100%; display:flex; align-items:center; justify-content:center; margin:8px auto 6px;
-      min-height:170px;
+      width:100%; display:flex; align-items:center; justify-content:center; margin:6px auto 4px;
+      height:178px; min-height:178px; max-height:178px; overflow:hidden; flex-shrink:0;
     }
     .portrait-img {
-      max-width:210px; max-height:220px; width:auto; height:210px; object-fit:contain;
+      max-width:190px; height:172px; width:auto; object-fit:contain;
       border-radius:16px; background:radial-gradient(circle at center, rgba(255,255,255,0.08), #0f172a 75%);
       border:2px solid var(--pink); box-shadow:0 8px 24px rgba(0,0,0,0.45);
     }
@@ -97,7 +97,7 @@
       width:100%; max-width:260px; border-radius:14px; overflow:hidden;
       border:1px solid rgba(255,255,255,0.18); box-shadow:0 6px 18px rgba(0,0,0,0.35);
     }
-    .big-title { font-size:26px; font-weight:800; letter-spacing:1.5px; margin:6px 0 2px; line-height:1.25; word-break:break-word; }
+    .big-title { font-size:25px; font-weight:800; letter-spacing:1.5px; margin:5px 0 2px; line-height:1.25; word-break:break-word; min-height:34px; }
     .sub-line { font-size:13px; color:var(--accent); font-weight:700; min-height:18px; }
     .hint-line { font-size:13px; color:#cbd5e1; min-height:18px; margin-top:3px; }
     .note-box {
@@ -114,9 +114,9 @@
     .options-grid { display:grid; grid-template-columns:1fr; gap:7px; }
     .options-grid.two-col { grid-template-columns:repeat(2, 1fr); }
     .opt-btn {
-      min-height:56px; padding:8px 10px; border-radius:13px;
+      min-height:48px; padding:6px 10px; border-radius:13px;
       border:2px solid var(--border); background:var(--card); color:var(--text);
-      font-size:17px; font-weight:800; cursor:pointer;
+      font-size:16px; font-weight:800; cursor:pointer;
       display:flex; flex-direction:column; align-items:center; justify-content:center;
       text-align:center; line-height:1.25; word-break:break-word;
     }
@@ -129,8 +129,8 @@
     .photo-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
     .photo-opt {
       border-radius:14px; border:2px solid var(--border); background:var(--card);
-      padding:7px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
-      min-height:152px; color:var(--text); overflow:hidden;
+      padding:6px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      height:152px; min-height:152px; color:var(--text); overflow:hidden;
     }
     .photo-opt:active { transform:scale(0.97); }
     .photo-opt.correct { border-color:var(--ok); background:rgba(34,197,94,0.22); }
@@ -196,8 +196,21 @@
     .g-tc { font-size:10px; color:var(--muted); line-height:1.15; }
     .g-yr { font-size:10px; color:#fbcfe8; font-weight:700; }
 
-    /* 底部拇指導航列 */
-    .nav-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:auto; }
+    /* 底部固定拇指導航列（鎖定螢幕最下方，切下一題免滑動） */
+    .nav-bar {
+      display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;
+      position:sticky; bottom:0; z-index:40;
+      background:rgba(15,23,42,0.96); backdrop-filter:blur(8px);
+      padding:8px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      margin-top:auto; border-top:1px solid var(--border);
+    }
+    .after-slot { min-height:118px; display:flex; flex-direction:column; gap:6px; }
+    button:focus { outline:none; }
+    /* 日語卡拉OK逐字變色移動高亮 */
+    .k-unit { display:inline-block; transition:color 0.08s ease, transform 0.1s ease, background-color 0.08s ease, text-shadow 0.08s ease; border-radius:5px; padding:0 1px; }
+    .k-unit.k-done { color:#38bdf8; }
+    .k-unit.k-active { color:#fef08a; background:rgba(250,204,21,0.24); text-shadow:0 0 12px rgba(250,204,21,0.85); transform:translateY(-2px) scale(1.16); }
+    .k-sep { display:inline-block; opacity:0.65; }
     .nav-btn {
       padding:12px 4px; border-radius:12px; border:1px solid var(--border);
       background:var(--card); color:var(--text); font-size:13px; font-weight:700; cursor:pointer;
@@ -319,11 +332,13 @@
       </div>
       <div class="portrait-wrap" id="p2nPortrait"></div>
       <div class="hint-line" id="p2nClueLine"></div>
-      <div class="note-box hidden" id="p2nNoteBox"></div>
     </div>
 
-    <div class="feedback" id="p2nFeedback"></div>
     <div class="options-grid" id="p2nOptions"></div>
+    <div class="after-slot">
+      <div class="feedback" id="p2nFeedback"></div>
+      <div class="note-box hidden" id="p2nNoteBox"></div>
+    </div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="btnP2nPrev">◀ 上一題</button>
@@ -344,11 +359,13 @@
       <button class="audio-circle" id="btnA2pPlay">🔊</button>
       <div class="big-title" id="a2pPrompt">👂 聽聽是哪位賽馬娘？</div>
       <div class="sub-line" id="a2pSub"></div>
-      <div class="note-box hidden" id="a2pNoteBox"></div>
     </div>
 
-    <div class="feedback" id="a2pFeedback"></div>
     <div class="photo-grid" id="a2pGrid"></div>
+    <div class="after-slot">
+      <div class="feedback" id="a2pFeedback"></div>
+      <div class="note-box hidden" id="a2pNoteBox"></div>
+    </div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="btnA2pPrev">◀ 上一題</button>
@@ -376,7 +393,7 @@
         <label class="chk-item"><input type="checkbox" id="chkAutoNext" checked> ⚡ 唸對秒切</label>
       </div>
 
-      <div class="portrait-wrap" id="spPortrait" style="min-height:150px;"></div>
+      <div class="portrait-wrap" id="spPortrait" style="height:156px; min-height:156px; max-height:156px;"></div>
       <div class="big-title" id="spTitle">---</div>
       <div class="sub-line" id="spSub"></div>
 
@@ -422,7 +439,7 @@
       <strong id="dmTitle">賽馬娘詳情</strong>
       <button class="btn-sm" id="btnCloseDetail">✕</button>
     </div>
-    <div class="portrait-wrap" id="dmPortrait" style="min-height:190px; margin:2px auto;"></div>
+    <div class="portrait-wrap" id="dmPortrait" style="height:186px; min-height:186px; max-height:186px; margin:2px auto;"></div>
     <div class="big-title" id="dmJp" style="font-size:24px;">---</div>
     <div class="sub-line" id="dmMeaning">---</div>
     <div class="hint-line" id="dmReading">---</div>
@@ -580,18 +597,198 @@ function updateBadge() {
     '🎀 ' + state.umaList.length + ' 位馬娘（立繪 ' + withImg + '）';
 }
 
+// ==================== 3B. 卡拉OK逐字變色移動引擎 ====================
+const KARAOKE_SMALL = new Set(['ャ','ュ','ョ','ァ','ィ','ゥ','ェ','ォ','ゃ','ゅ','ょ','ぁ','ぃ','ぅ','ぇ','ぉ']);
+const KARAOKE_SEPS = new Set(['／','/',' ','　','・','、','。','（','）','(',')','「','」','〜','~','！','？','!','?']);
+let karaokeRaf = null;
+let karaokeKickTimer = null;
+let karaokeResetTimer = null;
+let karaokeState = null;
+
+function tokenizeJpForKaraoke(text) {
+  const chars = Array.from(String(text || ''));
+  const tokens = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (KARAOKE_SEPS.has(ch)) {
+      const w = (ch === '／' || ch === '/' || ch === '、' || ch === '。') ? 0.55 : 0.15;
+      tokens.push({ text: ch, isSep: true, weight: w });
+      continue;
+    }
+    let unit = ch;
+    if (i + 1 < chars.length && KARAOKE_SMALL.has(chars[i + 1])) {
+      unit += chars[i + 1];
+      i++;
+    }
+    let w = 1.0;
+    if (unit === 'ー') w = 0.85;
+    else if (unit === 'ッ' || unit === 'っ') w = 0.75;
+    else if (/[\u4E00-\u9FFF]/.test(unit)) w = 1.65;
+    else if (/[A-Za-z0-9]/.test(unit)) w = 0.7;
+    tokens.push({ text: unit, isSep: false, weight: w });
+  }
+  return tokens;
+}
+
+function escapeHtmlBasic(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function setKaraokeText(el, text) {
+  if (!el) return;
+  const raw = String(text || '');
+  el.dataset.karaokeRaw = raw;
+  const toks = tokenizeJpForKaraoke(raw);
+  let html = '';
+  let idx = 0;
+  toks.forEach(t => {
+    if (t.isSep) html += '<span class="k-sep">' + escapeHtmlBasic(t.text) + '</span>';
+    else { html += '<span class="k-unit" data-ki="' + idx + '">' + escapeHtmlBasic(t.text) + '</span>'; idx++; }
+  });
+  el.innerHTML = html;
+}
+
+function stopKaraokeSync(keepClear) {
+  if (karaokeRaf) { cancelAnimationFrame(karaokeRaf); karaokeRaf = null; }
+  clearTimeout(karaokeKickTimer);
+  clearTimeout(karaokeResetTimer);
+  if (karaokeState && karaokeState.targets) {
+    karaokeState.targets.forEach(t => {
+      if (t.el) t.el.querySelectorAll('.k-unit').forEach(s => s.classList.remove('k-active', 'k-done'));
+    });
+  }
+  if (keepClear !== false) karaokeState = null;
+}
+
+function getDefaultKaraokeTargets(rawStr) {
+  const out = [];
+  const dm = document.getElementById('detailModal');
+  if (dm && !dm.classList.contains('hidden')) {
+    const el = document.getElementById('dmJp');
+    if (el && el.dataset.karaokeRaw) out.push(el);
+    return out;
+  }
+  if (state.tab === 'p2n' && state.p2nAnswered) {
+    const clue = document.getElementById('p2nClueLine');
+    if (clue && clue.dataset.karaokeRaw) out.push(clue);
+    const btnSpan = document.querySelector('#p2nOptions .opt-btn.correct .k-wrap');
+    if (btnSpan) out.push(btnSpan);
+  } else if (state.tab === 'a2p') {
+    const pr = document.getElementById('a2pPrompt');
+    if (pr && pr.dataset.karaokeRaw) out.push(pr);
+  } else if (state.tab === 'speak') {
+    const sp = document.getElementById('spTitle');
+    if (sp && sp.dataset.karaokeRaw) out.push(sp);
+  }
+  return out;
+}
+
+function prepareKaraokeTargets(els) {
+  const prepared = [];
+  (els || []).forEach(el => {
+    if (!el) return;
+    if (!el.querySelector('.k-unit') && el.textContent.trim()) setKaraokeText(el, el.textContent);
+    const raw = el.dataset.karaokeRaw || el.textContent || '';
+    const toks = tokenizeJpForKaraoke(raw);
+    const spans = Array.from(el.querySelectorAll('.k-unit'));
+    if (!spans.length) return;
+    let totalW = 0;
+    const steps = [];
+    let spanIdx = 0;
+    toks.forEach(t => {
+      const startW = totalW;
+      totalW += t.weight;
+      if (!t.isSep && spans[spanIdx]) {
+        steps.push({ span: spans[spanIdx], start: startW, end: totalW });
+        spanIdx++;
+      }
+    });
+    prepared.push({ el, steps, totalW: Math.max(0.5, totalW) });
+  });
+  return prepared;
+}
+
+function paintKaraokeProgress(progress) {
+  if (!karaokeState) return;
+  const p = Math.max(0, Math.min(1, progress));
+  karaokeState.targets.forEach(t => {
+    const curW = p * t.totalW;
+    let activeHit = -1;
+    for (let i = 0; i < t.steps.length; i++) {
+      if (curW >= t.steps[i].start && curW < t.steps[i].end) { activeHit = i; break; }
+    }
+    if (activeHit === -1 && p >= 0.99 && t.steps.length) activeHit = t.steps.length - 1;
+    t.steps.forEach((st, idx) => {
+      st.span.classList.toggle('k-active', idx === activeHit);
+      st.span.classList.toggle('k-done', activeHit >= 0 && idx < activeHit);
+    });
+  });
+}
+
+function startKaraokeTimer(els, rawStr, ttsText, rate, audioEl) {
+  stopKaraokeSync();
+  const targets = prepareKaraokeTargets(els);
+  if (!targets.length) return;
+  const uObj = state.umaByJp[rawStr];
+  const ref = (uObj && uObj.reading) ? uObj.reading : (ttsText || rawStr);
+  let moraW = 0;
+  tokenizeJpForKaraoke(ref).forEach(t => { moraW += t.weight; });
+  const estMs = Math.max(300, (Math.max(1.2, moraW) * 155) / Math.max(0.4, rate));
+  karaokeState = { targets, startTs: performance.now(), estMs, audioEl: audioEl || null, active: true };
+
+  const tick = () => {
+    if (!karaokeState || !karaokeState.active) return;
+    let p = 0;
+    if (karaokeState.audioEl && Number.isFinite(karaokeState.audioEl.duration) && karaokeState.audioEl.duration > 0.1) {
+      const effDur = Math.max(0.2, karaokeState.audioEl.duration - 0.18);
+      p = Math.max(0, (karaokeState.audioEl.currentTime - 0.10) / effDur);
+    } else {
+      p = (performance.now() - karaokeState.startTs) / karaokeState.estMs;
+    }
+    paintKaraokeProgress(Math.min(0.98, p));
+    if (p < 1.02) karaokeRaf = requestAnimationFrame(tick);
+  };
+  paintKaraokeProgress(0.01);
+  karaokeRaf = requestAnimationFrame(tick);
+}
+
+function finishKaraokeVisual() {
+  if (!karaokeState) return;
+  karaokeState.active = false;
+  if (karaokeRaf) { cancelAnimationFrame(karaokeRaf); karaokeRaf = null; }
+  paintKaraokeProgress(1);
+  const snap = karaokeState;
+  karaokeResetTimer = setTimeout(() => {
+    if (karaokeState === snap) stopKaraokeSync();
+  }, 240);
+}
+
+function keepScrollStable(fn) {
+  const y = window.scrollY;
+  stopKaraokeSync();
+  fn();
+  if (y > 0) {
+    requestAnimationFrame(() => {
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.min(y, maxY), behavior: 'instant' });
+    });
+  }
+}
+
 function stopAllAudio() {
+  stopKaraokeSync();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   try { state.globalAudio.pause(); } catch (e) {}
 }
 
-async function speakText(rawStr, overrideRate) {
+async function speakText(rawStr, overrideRate, explicitTargets) {
   if (!rawStr) return;
   const uObj = state.umaByJp[rawStr];
   const text = (uObj && uObj.ttsText) ? uObj.ttsText : rawStr;
   const rate = (typeof overrideRate === 'number' && overrideRate > 0) ? overrideRate : (state.speeds[state.speedIdx] || 0.85);
   const key = text + '_' + rate.toFixed(2);
-  if (state.audioCache.has(key)) return playAudioUri_(state.audioCache.get(key), text, rate);
+  const kTargets = explicitTargets || getDefaultKaraokeTargets(rawStr);
+  if (state.audioCache.has(key)) return playAudioUri_(state.audioCache.get(key), text, rate, rawStr, kTargets);
 
   if (state.apiUrl && state.hasCloudTTS) {
     try {
@@ -603,35 +800,60 @@ async function speakText(rawStr, overrideRate) {
       if (j && j.ok && j.base64) {
         const uri = 'data:audio/mp3;base64,' + j.base64;
         state.audioCache.set(key, uri);
-        return playAudioUri_(uri, text, rate);
+        return playAudioUri_(uri, text, rate, rawStr, kTargets);
       }
     } catch (e) {}
   }
-  return speakNative_(text, rate);
+  return speakNative_(text, rate, rawStr, kTargets);
 }
 
-function playAudioUri_(uri, fbText, rate) {
+function playAudioUri_(uri, fbText, rate, rawStr, kTargets) {
   return new Promise(resolve => {
     stopAllAudio();
     state.globalAudio.src = uri;
-    state.globalAudio.onended = () => resolve();
-    state.globalAudio.onerror = () => speakNative_(fbText, rate).then(resolve);
-    state.globalAudio.play().catch(() => speakNative_(fbText, rate).then(resolve));
+    state.globalAudio.onplay = () => startKaraokeTimer(kTargets, rawStr || fbText, fbText, rate, state.globalAudio);
+    state.globalAudio.onended = () => { finishKaraokeVisual(); resolve(); };
+    state.globalAudio.onerror = () => speakNative_(fbText, rate, rawStr, kTargets).then(resolve);
+    state.globalAudio.play().catch(() => speakNative_(fbText, rate, rawStr, kTargets).then(resolve));
   });
 }
 
-function speakNative_(text, rate) {
+function speakNative_(text, rate, rawStr, kTargets) {
   return new Promise(resolve => {
     if (!('speechSynthesis' in window)) return resolve();
+    stopKaraokeSync();
     window.speechSynthesis.cancel();
     let done = false;
-    const fin = () => { if (!done) { done = true; resolve(); } };
+    let started = false;
+    const kickKaraoke = () => {
+      if (started || done) return;
+      started = true;
+      startKaraokeTimer(kTargets, rawStr || text, text, rate, null);
+    };
+    const fin = () => {
+      if (!done) {
+        done = true;
+        clearTimeout(karaokeKickTimer);
+        finishKaraokeVisual();
+        resolve();
+      }
+    };
     setTimeout(() => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP'; u.rate = rate;
       if (state.jaVoice) u.voice = state.jaVoice;
+      u.onstart = kickKaraoke;
+      u.onboundary = ev => {
+        if (!started) kickKaraoke();
+        if (karaokeState && typeof ev.charIndex === 'number' && text.length > 0) {
+          const bp = Math.min(0.95, ev.charIndex / text.length);
+          karaokeState.startTs = performance.now() - bp * karaokeState.estMs;
+          paintKaraokeProgress(bp);
+        }
+      };
       u.onend = fin; u.onerror = fin;
       window.speechSynthesis.speak(u);
+      karaokeKickTimer = setTimeout(kickKaraoke, 120);
       setTimeout(fin, Math.max(1800, Math.round((text.length * 420) / Math.max(0.4, rate))));
     }, 45);
   });
@@ -910,7 +1132,11 @@ function renderP2nCurrent() {
   document.getElementById('p2nMeta').textContent =
     (entry.pos ? ('🔢 第 ' + entry.pos + '/' + entry.total + ' 位') : ('第 ' + (state.p2nIdx + 1) + ' 題')) + '｜' + u.category;
   renderPortraitInto(document.getElementById('p2nPortrait'), u, true);
-  document.getElementById('p2nClueLine').textContent = '猜猜看這位是哪位賽馬娘？';
+  const clueEl = document.getElementById('p2nClueLine');
+  delete clueEl.dataset.karaokeRaw;
+  clueEl.style.fontSize = '13px';
+  clueEl.style.fontWeight = '600';
+  clueEl.textContent = '猜猜看這位是哪位賽馬娘？';
   document.getElementById('p2nNoteBox').classList.add('hidden');
   const fb = document.getElementById('p2nFeedback');
   fb.className = 'feedback'; fb.innerHTML = '';
@@ -937,16 +1163,21 @@ function onP2nAnswer(picked, btnEl) {
   const isOk = picked.jp === target.jp;
 
   recordResult(target.jp, isOk, ms, '看圖猜名錯誤');
-  speakText(target.jp);
+
+  const clueEl = document.getElementById('p2nClueLine');
+  clueEl.style.fontSize = '21px';
+  clueEl.style.fontWeight = '800';
+  setKaraokeText(clueEl, target.seg);
 
   document.querySelectorAll('#p2nOptions .opt-btn').forEach(b => {
     const obj = state.umaByJp[b.dataset.jp];
     const main = state.p2nMode === 'jp' ? obj.seg : formatMeaningHtml(obj.meaning);
     const sub = state.p2nMode === 'jp' ? (obj.meaning + '（' + obj.birthYear + '）') : (obj.jp + '（' + obj.romaji + '）');
-    b.innerHTML = '<span>' + main + '</span><span class="opt-sub">' + sub + '</span>';
+    b.innerHTML = (state.p2nMode === 'jp' ? '<span class="k-wrap">' + main + '</span>' : '<span>' + main + '</span>') + '<span class="opt-sub">' + sub + '</span>';
     if (b.dataset.jp === target.jp) b.classList.add('correct');
     else if (b === btnEl && !isOk) b.classList.add('wrong');
   });
+  speakText(target.jp);
 
   const note = document.getElementById('p2nNoteBox');
   note.innerHTML = buildInfoBoxHtml(target);
@@ -977,7 +1208,7 @@ function nextP2n(forceNew) {
     if (state.p2nHistory.length > 60) state.p2nHistory.shift();
     state.p2nIdx = state.p2nHistory.length - 1;
   }
-  renderP2nCurrent();
+  keepScrollStable(() => renderP2nCurrent());
 }
 
 // ==================== 8. 模式 2：聽音點圖 ====================
@@ -991,7 +1222,9 @@ function renderA2pCurrent() {
 
   document.getElementById('a2pMeta').textContent =
     (entry.pos ? ('🔢 第 ' + entry.pos + '/' + entry.total + ' 位') : ('第 ' + (state.a2pIdx + 1) + ' 題')) + '｜聽音點立繪';
-  document.getElementById('a2pPrompt').textContent = state.a2pShowText ? u.jp : '👂 聽聽是哪位賽馬娘？';
+  const a2pEl = document.getElementById('a2pPrompt');
+  if (state.a2pShowText) setKaraokeText(a2pEl, u.jp);
+  else { delete a2pEl.dataset.karaokeRaw; a2pEl.textContent = '👂 聽聽是哪位賽馬娘？'; }
   document.getElementById('a2pSub').textContent = (state.a2pShowText && state.showHint) ? u.romaji : '點上方喇叭可重聽';
   document.getElementById('a2pNoteBox').classList.add('hidden');
   const fb = document.getElementById('a2pFeedback');
@@ -1040,7 +1273,7 @@ function onA2pAnswer(picked, btnEl) {
   const isOk = picked.jp === target.jp;
 
   recordResult(target.jp, isOk, ms, '聽音點圖錯誤');
-  document.getElementById('a2pPrompt').textContent = target.seg;
+  setKaraokeText(document.getElementById('a2pPrompt'), target.seg);
   document.getElementById('a2pSub').textContent = target.meaning + '（' + target.romaji + '）';
 
   document.querySelectorAll('#a2pGrid .photo-opt').forEach(b => {
@@ -1061,12 +1294,11 @@ function onA2pAnswer(picked, btnEl) {
     ? '<strong>⚡ 聽覺直覺命中！</strong> ' + target.jp
     : '<strong>❌ 剛剛唸的是：' + target.jp + '</strong>（' + target.meaning + '）';
 
+  speakText(target.jp);
   if (isOk) {
-    scheduleAuto('a2pAutoBar', Math.max(cfgNum('CORRECT_NEXT_MS', 650), 1100), () => {
+    scheduleAuto('a2pAutoBar', Math.max(cfgNum('CORRECT_NEXT_MS', 650), 1350), () => {
       if (state.tab === 'a2p') nextA2p(false);
     });
-  } else {
-    speakText(target.jp);
   }
 }
 
@@ -1082,7 +1314,7 @@ function nextA2p(forceNew) {
     if (state.a2pHistory.length > 60) state.a2pHistory.shift();
     state.a2pIdx = state.a2pHistory.length - 1;
   }
-  renderA2pCurrent();
+  keepScrollStable(() => renderA2pCurrent());
 }
 
 // ==================== 9. 模式 3：看圖口說（即時搶答＋白名單） ====================
@@ -1174,7 +1406,9 @@ function renderSpeakCurrent(autoTrigger) {
   state.qStart = performance.now();
 
   renderPortraitInto(document.getElementById('spPortrait'), u, state.spBlind);
-  document.getElementById('spTitle').textContent = state.spBlind ? '🙈（看圖直接喊出她的日文名！）' : u.jp;
+  const spTitleEl = document.getElementById('spTitle');
+  if (state.spBlind) { delete spTitleEl.dataset.karaokeRaw; spTitleEl.textContent = '🙈（看圖直接喊出她的日文名！）'; }
+  else setKaraokeText(spTitleEl, u.jp);
   document.getElementById('spSub').textContent = state.spBlind
     ? ('📅 ' + u.birthYear + '年生 ｜ ' + u.category)
     : (u.meaning + (state.showHint ? '｜' + u.romaji : ''));
@@ -1210,7 +1444,7 @@ function launchMic(u) {
   const handleOutcome = (res, alts, pass) => {
     const ms = Math.round(performance.now() - state.qStart);
     recordResult(u.jp, pass, ms, '看圖口說未達標');
-    document.getElementById('spTitle').textContent = u.seg;
+    setKaraokeText(document.getElementById('spTitle'), u.seg);
     document.getElementById('spSub').textContent = u.meaning + '（' + u.romaji + '）';
     document.getElementById('spResult').innerHTML =
       '<div style="font-weight:700;color:' + (pass ? '#86efac' : '#fca5a5') + ';">' +
@@ -1294,7 +1528,7 @@ function nextSpeak(forceNew, autoHF) {
     if (state.spHistory.length > 60) state.spHistory.shift();
     state.spIdx = state.spHistory.length - 1;
   }
-  renderSpeakCurrent(Boolean(autoHF));
+  keepScrollStable(() => renderSpeakCurrent(Boolean(autoHF)));
 }
 
 // ==================== 10. 模式 4：133 圖鑑牆＋有聲巡禮 ====================
@@ -1350,7 +1584,7 @@ function openDetailModal(idx) {
   const u = state.galleryFiltered[state.detailIdx];
   document.getElementById('dmTitle').textContent = '🎀 ' + (state.detailIdx + 1) + ' / ' + state.galleryFiltered.length + '｜' + u.category;
   renderPortraitInto(document.getElementById('dmPortrait'), u, false);
-  document.getElementById('dmJp').textContent = u.seg;
+  setKaraokeText(document.getElementById('dmJp'), u.seg);
   document.getElementById('dmMeaning').innerHTML = formatMeaningHtml(u.meaning) + '<span class="year-badge">📅 ' + u.birthYear + '年生</span>';
   document.getElementById('dmReading').textContent = u.romaji + ' / ' + u.reading;
   document.getElementById('dmNote').innerHTML = '<strong>🏆 史實事蹟：</strong>' + (u.note || '無');
@@ -1475,7 +1709,7 @@ function bindEvents() {
     document.getElementById('p2nClueLine').textContent = '💡 提示：' + u.birthYear + '年生｜' + u.category + '｜開頭「' + u.jp.slice(0, 2) + '...」';
     speakText(u.jp);
   };
-  document.getElementById('btnP2nPrev').onclick = () => { if (state.p2nIdx > 0) { state.p2nIdx--; renderP2nCurrent(); } else showToast('已經是第一題'); };
+  document.getElementById('btnP2nPrev').onclick = () => { if (state.p2nIdx > 0) { state.p2nIdx--; keepScrollStable(() => renderP2nCurrent()); } else showToast('已經是第一題'); };
   document.getElementById('btnP2nNext').onclick = () => nextP2n(false);
   document.getElementById('btnP2nReplay').onclick = () => { const u = state.p2nHistory[state.p2nIdx]?.item; if (u) speakText(u.jp); };
   document.getElementById('btnP2nSkip').onclick = () => {
@@ -1488,7 +1722,7 @@ function bindEvents() {
   document.getElementById('chkA2pShowText').onchange = e => { state.a2pShowText = e.target.checked; renderA2pCurrent(); };
   document.getElementById('btnA2pPlay').onclick = () => { const u = state.a2pHistory[state.a2pIdx]?.item; if (u) speakText(u.jp); };
   document.getElementById('btnA2pReplay').onclick = () => { const u = state.a2pHistory[state.a2pIdx]?.item; if (u) speakText(u.jp); };
-  document.getElementById('btnA2pPrev').onclick = () => { if (state.a2pIdx > 0) { state.a2pIdx--; renderA2pCurrent(); } else showToast('已經是第一題'); };
+  document.getElementById('btnA2pPrev').onclick = () => { if (state.a2pIdx > 0) { state.a2pIdx--; keepScrollStable(() => renderA2pCurrent()); } else showToast('已經是第一題'); };
   document.getElementById('btnA2pNext').onclick = () => nextA2p(false);
   document.getElementById('btnA2pSkip').onclick = () => {
     const u = state.a2pHistory[state.a2pIdx]?.item;
@@ -1502,7 +1736,7 @@ function bindEvents() {
     const u = state.spHistory[state.spIdx];
     if (!u) return;
     state.spShowSeg = !state.spShowSeg;
-    document.getElementById('spTitle').textContent = state.spShowSeg ? u.seg : u.jp;
+    setKaraokeText(document.getElementById('spTitle'), state.spShowSeg ? u.seg : u.jp);
   };
   document.getElementById('chkHandsFree').onchange = e => { state.handsFree = e.target.checked; if (!state.handsFree) stopRec(); };
   document.getElementById('chkShadowMode').onchange = e => { state.shadowMode = e.target.checked; };
@@ -1516,7 +1750,7 @@ function bindEvents() {
     runSpeakCycle(u);
   };
   document.getElementById('btnSpPlay').onclick = () => { const u = state.spHistory[state.spIdx]; if (u) speakText(u.jp); };
-  document.getElementById('btnSpPrev').onclick = () => { if (state.spIdx > 0) { state.spIdx--; renderSpeakCurrent(false); } else showToast('已經是第一題'); };
+  document.getElementById('btnSpPrev').onclick = () => { if (state.spIdx > 0) { state.spIdx--; keepScrollStable(() => renderSpeakCurrent(false)); } else showToast('已經是第一題'); };
   document.getElementById('btnSpNext').onclick = () => nextSpeak(false, state.handsFree);
   document.getElementById('btnSpSkip').onclick = () => {
     const u = state.spHistory[state.spIdx];
