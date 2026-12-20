@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>WP10 × 賽馬娘 × 旅遊日語 V3.6.1</title>
+  <title>WP10 × 賽馬娘 × 旅遊日語 V3.6.2</title>
   <style>
     :root {
       --bg:#0f172a; --card:#1e293b; --card2:#273549; --border:#334155;
@@ -15,7 +15,7 @@
     html, body {
       margin:0; padding:0; background:var(--bg); color:var(--text);
       font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Noto Sans JP",sans-serif;
-      touch-action:manipulation; min-height:100dvh;
+      touch-action:manipulation; min-height:100dvh; overflow-anchor:none;
     }
     .app {
       max-width:560px; margin:0 auto; min-height:100dvh;
@@ -86,7 +86,7 @@
     .stage { flex:1; display:flex; flex-direction:column; gap:8px; }
     .card {
       background:var(--card); border:1px solid var(--border); border-radius:15px;
-      padding:12px; text-align:center; position:relative; overflow:hidden;
+      padding:10px 12px; text-align:center; position:relative; overflow:hidden;
     }
     .auto-bar-wrap { position:absolute; top:0; left:0; right:0; height:4px; background:transparent; }
     .auto-bar { height:100%; width:0%; background:var(--accent); transition:width 0.08s linear; }
@@ -99,7 +99,7 @@
     }
     .audio-circle:active { transform:scale(0.92); }
     .hint-line { font-size:16px; font-weight:700; color:#e2e8f0; min-height:22px; margin-top:4px; word-break:break-word; }
-    .big-kana { font-size:32px; font-weight:800; letter-spacing:2px; margin:8px 0 4px; line-height:1.3; word-break:break-word; }
+    .big-kana { font-size:30px; font-weight:800; letter-spacing:1.5px; margin:6px 0 3px; line-height:1.3; word-break:break-word; min-height:42px; }
     .big-kana.short { font-size:44px; letter-spacing:5px; }
     .sub-line { font-size:13px; color:var(--accent); font-weight:700; min-height:18px; }
     .note-box {
@@ -111,14 +111,14 @@
     .options-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
     .options-grid.single-col { grid-template-columns:1fr; }
     .opt-btn {
-      min-height:72px; padding:8px 6px; border-radius:13px;
+      min-height:60px; padding:7px 6px; border-radius:13px;
       border:2px solid var(--border); background:var(--card); color:var(--text);
       font-size:24px; font-weight:800; cursor:pointer;
       display:flex; flex-direction:column; align-items:center; justify-content:center;
       word-break:break-word; line-height:1.2; text-align:center;
     }
     .opt-btn.len-1 { font-size:36px; }
-    .opt-btn.len-long { font-size:16px; font-weight:700; min-height:60px; }
+    .opt-btn.len-long { font-size:15px; font-weight:700; min-height:50px; }
     .opt-btn:active { transform:scale(0.97); }
     .opt-btn.correct { background:rgba(34,197,94,0.26); border-color:var(--ok); color:#86efac; }
     .opt-btn.wrong { background:rgba(239,68,68,0.24); border-color:var(--err); color:#fca5a5; }
@@ -157,8 +157,14 @@
     }
     .slider-row input[type="range"] { flex:1; accent-color:var(--purple); }
 
-    /* 底部拇指導航列 */
-    .nav-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:auto; }
+    /* 底部固定拇指導航列（鎖定螢幕最下方，免滑動找下一題） */
+    .nav-bar {
+      display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;
+      position:sticky; bottom:0; z-index:40;
+      background:rgba(15,23,42,0.96); backdrop-filter:blur(8px);
+      padding:8px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      margin-top:auto; border-top:1px solid var(--border);
+    }
     .nav-btn {
       padding:12px 4px; border-radius:12px; border:1px solid var(--border);
       background:var(--card); color:var(--text); font-size:13px; font-weight:700; cursor:pointer;
@@ -225,11 +231,15 @@
     .year-badge { display:inline-block; background:rgba(236,72,153,0.2); border:1px solid #f472b6; color:#fbcfe8; font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; margin-left:6px; vertical-align:middle; }
         .bank-bar { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-bottom:7px; }
     .bank-btn.prac-active { border-color:#34d399; color:#a7f3d0; background:rgba(16,185,129,0.22); }
-    .uma-visual { display:flex; align-items:center; justify-content:center; margin:6px auto 4px; }
-    .uma-photo { max-width:168px; max-height:168px; border-radius:14px; border:2px solid #f472b6; object-fit:cover; box-shadow:0 6px 18px rgba(0,0,0,0.45); background:var(--bg); }
+    .uma-visual { display:flex; align-items:center; justify-content:center; margin:4px auto; height:152px; min-height:152px; max-height:152px; flex-shrink:0; }
+    .uma-photo { max-width:156px; height:146px; width:auto; border-radius:14px; border:2px solid #f472b6; object-fit:contain; box-shadow:0 6px 18px rgba(0,0,0,0.45); background:radial-gradient(circle at center, rgba(255,255,255,0.08), var(--bg) 75%); }
+    /* 日語卡拉OK逐字變色移動高亮 */
+    .k-unit { display:inline-block; transition:color 0.08s ease, transform 0.1s ease, background-color 0.08s ease, text-shadow 0.08s ease; border-radius:5px; padding:0 1px; }
+    .k-unit.k-done { color:#38bdf8; }
+    .k-unit.k-active { color:#fef08a; background:rgba(250,204,21,0.24); text-shadow:0 0 12px rgba(250,204,21,0.85); transform:translateY(-2px) scale(1.16); }
+    .k-sep { display:inline-block; opacity:0.65; }
     .uma-silk-card { width:100%; max-width:290px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.16); box-shadow:0 4px 14px rgba(0,0,0,0.35); }
     .warn-pill { display:inline-block; background:rgba(245,158,11,0.22); border:1px solid var(--warn); color:#fde68a; font-size:11px; font-weight:800; padding:0 5px; border-radius:6px; margin-right:3px; }
-    .search-inp { width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px; }
     .price-big { font-size:28px; font-weight:900; color:#fde68a; letter-spacing:1px; margin:6px 0; }
 
     .bank-btn { padding:7px 4px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--muted); font-size:12px; font-weight:700; cursor:pointer; }
@@ -237,6 +247,8 @@
     .bank-btn.uma-active { border-color:#f472b6; color:#fbcfe8; background:rgba(236,72,153,0.22); }
 
     .card-mode-bar { display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+    .after-slot { min-height:116px; display:flex; flex-direction:column; gap:6px; }
+    button:focus { outline:none; }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -337,8 +349,10 @@
       <div class="hint-line" id="quizHint">點擊喇叭聽發音</div>
     </div>
 
-    <div class="feedback" id="quizFeedback"></div>
     <div class="options-grid" id="quizOptions"></div>
+    <div class="after-slot">
+      <div class="feedback" id="quizFeedback"></div>
+    </div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="btnQuizPrev">◀ 上一題</button>
@@ -363,16 +377,9 @@
         <button class="btn-sm" id="btnWpOrder" title="切換隨機或依序顯示">🔀 隨機</button>
         <button class="btn-sm hidden" id="btnWpSeqReset" title="依序從第1筆重來">↺</button>
         <button class="btn-sm warn hidden" id="btnPriceDrill" title="日本購物金額聽力特訓">💴 金額聽力</button>
-        <button class="btn-sm" id="btnWpFilterToggle" style="margin-left:auto;">篩選/搜尋 ▾</button>
+        <button class="btn-sm" id="btnWpFilterToggle" style="margin-left:auto;">篩選 ▾</button>
       </div>
       <div id="wpFilterBody" class="hidden">
-        <div class="ctrl-sec">
-          <span class="ctrl-lbl">🔍 口袋速查（支援日文／英文／中文關鍵字，出國看病點餐即查即唸）</span>
-          <div style="display:flex; gap:5px;">
-            <input type="text" class="search-inp" id="inpWpSearch" placeholder="例：胃藥、免税、ネヴァー、テイオー...">
-            <button class="btn-sm" id="btnWpSearchClear">清除</button>
-          </div>
-        </div>
         <div class="ctrl-sec">
           <span class="ctrl-lbl">文字型態</span>
           <div class="chip-row" id="wpScriptChips"></div>
@@ -415,11 +422,13 @@
           <button class="btn-sm warn" id="btnWpCardFix">❌ 記進修正</button>
         </div>
       </div>
-      <div class="note-box hidden" id="wpNoteBox"></div>
     </div>
 
-    <div class="feedback" id="wpFeedback"></div>
     <div class="options-grid" id="wpOptions"></div>
+    <div class="after-slot">
+      <div class="feedback" id="wpFeedback"></div>
+      <div class="note-box hidden" id="wpNoteBox"></div>
+    </div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="btnWpPrev">◀ 上一題</button>
@@ -509,8 +518,10 @@
         <button class="mic-btn hidden" id="btnFixMic">🎤</button>
         <div class="speech-box hidden" id="fixSpeechBox">點麥克風唸出上方項目修正</div>
       </div>
-      <div class="feedback" id="fixFeedback"></div>
       <div class="options-grid" id="fixOptions"></div>
+      <div class="after-slot">
+        <div class="feedback" id="fixFeedback"></div>
+      </div>
     </div>
   </div>
 
@@ -547,7 +558,7 @@
       <button class="btn-sm" id="btnCloseModal">✕</button>
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.5;">
-      貼上你的 Apps Script 部署網址（結尾 <code>/exec</code>）。V3.6.1 會從 Google Sheets 的 8 張參數表載入 91 假名、WP10 實戰詞庫、獨立 07_賽馬娘詞庫（含代表色／圖片與出生年）、獨立 08_實用日語詞庫（旅遊動線・藥妝・餐廳・電玩）、白名單與系統參數，並快取於本機。
+      貼上你的 Apps Script 部署網址（結尾 <code>/exec</code>）。V3.6.2 會從 Google Sheets 的 8 張參數表載入 91 假名、WP10 實戰詞庫、獨立 07_賽馬娘詞庫（含代表色／圖片與出生年）、獨立 08_實用日語詞庫（旅遊動線・藥妝・餐廳・電玩）、白名單與系統參數，並快取於本機。
     </div>
     <input type="url" id="inpApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <div style="display:flex; gap:8px;">
@@ -670,7 +681,6 @@ const state = {
   activeBank: 'wp',
   umaCategories: [],
   pracCategories: [],
-  wpSearch: '',
   cardLooping: false,
   cardLoopToken: 0,
   priceTier: 1000,
@@ -887,7 +897,7 @@ function initVoices() {
 function updateStatusBadge() {
   const el = document.getElementById('statusBadge');
   if (state.apiUrl && state.hasCloudTTS) el.textContent = '☁️ V3 雲端 Neural2 真人音';
-  else if (state.apiUrl) el.textContent = '🟢 V3.6.1（WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length + '）';
+  else if (state.apiUrl) el.textContent = '🟢 V3.6.2（WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length + '）';
   else if (state.jaVoice) el.textContent = '🔊 本機日語就緒（離線）';
   else el.textContent = '⚠️ 請檢查手機日語語音包';
 }
@@ -899,19 +909,212 @@ function resolveTtsText(raw) {
   return raw;
 }
 
+
+// ==================== 4B. 卡拉OK逐字變色移動引擎 & 畫面防跳動鎖 ====================
+const KARAOKE_SMALL = new Set(['ャ','ュ','ョ','ァ','ィ','ゥ','ェ','ォ','ゃ','ゅ','ょ','ぁ','ぃ','ぅ','ぇ','ぉ']);
+const KARAOKE_SEPS = new Set(['／','/',' ','　','・','、','。','（','）','(',')','「','」','〜','~','！','？','!','?']);
+let karaokeRaf = null;
+let karaokeKickTimer = null;
+let karaokeResetTimer = null;
+let karaokeState = null;
+
+function tokenizeJpForKaraoke(text) {
+  const chars = Array.from(String(text || ''));
+  const tokens = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (KARAOKE_SEPS.has(ch)) {
+      const w = (ch === '／' || ch === '/' || ch === '、' || ch === '。') ? 0.55 : 0.15;
+      tokens.push({ text: ch, isSep: true, weight: w });
+      continue;
+    }
+    let unit = ch;
+    if (i + 1 < chars.length && KARAOKE_SMALL.has(chars[i + 1])) {
+      unit += chars[i + 1];
+      i++;
+    }
+    let w = 1.0;
+    if (unit === 'ー') w = 0.85;
+    else if (unit === 'ッ' || unit === 'っ') w = 0.75;
+    else if (/[\u4E00-\u9FFF]/.test(unit)) w = 1.65;
+    else if (/[A-Za-z0-9]/.test(unit)) w = 0.7;
+    tokens.push({ text: unit, isSep: false, weight: w });
+  }
+  return tokens;
+}
+
+function escapeHtmlBasic(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function setKaraokeText(el, text) {
+  if (!el) return;
+  const raw = String(text || '');
+  el.dataset.karaokeRaw = raw;
+  const toks = tokenizeJpForKaraoke(raw);
+  let html = '';
+  let idx = 0;
+  toks.forEach(t => {
+    if (t.isSep) {
+      html += '<span class="k-sep">' + escapeHtmlBasic(t.text) + '</span>';
+    } else {
+      html += '<span class="k-unit" data-ki="' + idx + '">' + escapeHtmlBasic(t.text) + '</span>';
+      idx++;
+    }
+  });
+  el.innerHTML = html;
+}
+
+function stopKaraokeSync(keepClear) {
+  if (karaokeRaf) { cancelAnimationFrame(karaokeRaf); karaokeRaf = null; }
+  clearTimeout(karaokeKickTimer);
+  clearTimeout(karaokeResetTimer);
+  if (karaokeState && karaokeState.targets) {
+    karaokeState.targets.forEach(t => {
+      if (t.el) t.el.querySelectorAll('.k-unit').forEach(s => s.classList.remove('k-active', 'k-done'));
+    });
+  }
+  if (keepClear !== false) karaokeState = null;
+}
+
+function getDefaultKaraokeTargets(rawStr) {
+  const out = [];
+  if (state.tab === 'wp') {
+    if (state.wpDir !== 'en2jp') {
+      const el = document.getElementById('wpPrompt');
+      if (el && el.dataset.karaokeRaw) out.push(el);
+    } else if (state.wpAnswered) {
+      const btnSpan = document.querySelector('#wpOptions .opt-btn.correct .k-wrap, #wpOptions .opt-btn.reveal .k-wrap');
+      if (btnSpan) out.push(btnSpan);
+    }
+  } else if (state.tab === 'speech') {
+    const el = document.getElementById('speechKana');
+    if (el && el.dataset.karaokeRaw) out.push(el);
+  } else if (state.tab === 'fix') {
+    const el = document.getElementById('fixBigKana');
+    if (el && !el.classList.contains('hidden') && el.dataset.karaokeRaw) out.push(el);
+  } else if (state.tab === 'quiz' && state.quizAnswered) {
+    const btnSpan = document.querySelector('#quizOptions .opt-btn.correct .k-wrap, #quizOptions .opt-btn.reveal .k-wrap');
+    if (btnSpan) out.push(btnSpan);
+  }
+  return out;
+}
+
+function estimateSpokenMoraWeight(rawStr, ttsText) {
+  const wObj = lookupWordByJp(rawStr, state.activeBank);
+  const ref = (wObj && wObj.reading) ? wObj.reading : (ttsText || rawStr);
+  const toks = tokenizeJpForKaraoke(ref);
+  let total = 0;
+  toks.forEach(t => { total += t.weight; });
+  return Math.max(1.2, total);
+}
+
+function prepareKaraokeTargets(els) {
+  const prepared = [];
+  (els || []).forEach(el => {
+    if (!el) return;
+    if (!el.querySelector('.k-unit') && el.textContent.trim()) {
+      setKaraokeText(el, el.textContent);
+    }
+    const raw = el.dataset.karaokeRaw || el.textContent || '';
+    const toks = tokenizeJpForKaraoke(raw);
+    const spans = Array.from(el.querySelectorAll('.k-unit'));
+    if (!spans.length) return;
+    let totalW = 0;
+    const steps = [];
+    let spanIdx = 0;
+    toks.forEach(t => {
+      const startW = totalW;
+      totalW += t.weight;
+      if (!t.isSep && spans[spanIdx]) {
+        steps.push({ span: spans[spanIdx], start: startW, end: totalW });
+        spanIdx++;
+      }
+    });
+    prepared.push({ el, steps, totalW: Math.max(0.5, totalW) });
+  });
+  return prepared;
+}
+
+function paintKaraokeProgress(progress) {
+  if (!karaokeState) return;
+  const p = Math.max(0, Math.min(1, progress));
+  karaokeState.targets.forEach(t => {
+    const curW = p * t.totalW;
+    let activeHit = -1;
+    for (let i = 0; i < t.steps.length; i++) {
+      if (curW >= t.steps[i].start && curW < t.steps[i].end) { activeHit = i; break; }
+    }
+    if (activeHit === -1 && p >= 0.99 && t.steps.length) activeHit = t.steps.length - 1;
+    t.steps.forEach((st, idx) => {
+      st.span.classList.toggle('k-active', idx === activeHit);
+      st.span.classList.toggle('k-done', activeHit >= 0 && idx < activeHit);
+    });
+  });
+}
+
+function startKaraokeTimer(els, rawStr, ttsText, rate, audioEl) {
+  stopKaraokeSync();
+  const targets = prepareKaraokeTargets(els);
+  if (!targets.length) return;
+  const moraW = estimateSpokenMoraWeight(rawStr, ttsText);
+  const estMs = Math.max(300, (moraW * 155) / Math.max(0.4, rate));
+  karaokeState = { targets, startTs: performance.now(), estMs, audioEl: audioEl || null, active: true };
+
+  const tick = () => {
+    if (!karaokeState || !karaokeState.active) return;
+    let p = 0;
+    if (karaokeState.audioEl && Number.isFinite(karaokeState.audioEl.duration) && karaokeState.audioEl.duration > 0.1) {
+      const effDur = Math.max(0.2, karaokeState.audioEl.duration - 0.18);
+      p = Math.max(0, (karaokeState.audioEl.currentTime - 0.10) / effDur);
+    } else {
+      p = (performance.now() - karaokeState.startTs) / karaokeState.estMs;
+    }
+    paintKaraokeProgress(Math.min(0.98, p));
+    if (p < 1.02) karaokeRaf = requestAnimationFrame(tick);
+  };
+  paintKaraokeProgress(0.01);
+  karaokeRaf = requestAnimationFrame(tick);
+}
+
+function finishKaraokeVisual() {
+  if (!karaokeState) return;
+  karaokeState.active = false;
+  if (karaokeRaf) { cancelAnimationFrame(karaokeRaf); karaokeRaf = null; }
+  paintKaraokeProgress(1);
+  const snap = karaokeState;
+  karaokeResetTimer = setTimeout(() => {
+    if (karaokeState === snap) stopKaraokeSync();
+  }, 240);
+}
+
+function lockViewportWhileUpdating(fn) {
+  const y = window.scrollY;
+  fn();
+  // 防止切換題目或收合註記時網頁突然跳到不對的位置
+  if (y > 0) {
+    requestAnimationFrame(() => {
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.min(y, maxY), behavior: 'instant' });
+    });
+  }
+}
+
 function stopAllAudio() {
+  stopKaraokeSync();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   try { state.globalAudio.pause(); } catch (e) {}
 }
 
-async function speakText(rawStr, overrideRate) {
+async function speakText(rawStr, overrideRate, explicitTargets) {
   if (!rawStr) return;
   const text = resolveTtsText(rawStr);
   const rate = (typeof overrideRate === 'number' && overrideRate > 0) ? overrideRate : (state.speeds[state.speedIdx] || 0.85);
   const key = text + '_' + rate.toFixed(2);
+  const kTargets = explicitTargets || getDefaultKaraokeTargets(rawStr);
 
   if (state.audioCache.has(key)) {
-    return playAudioUri_(state.audioCache.get(key), text, rate);
+    return playAudioUri_(state.audioCache.get(key), text, rate, rawStr, kTargets);
   }
   if (state.apiUrl && state.hasCloudTTS) {
     try {
@@ -924,37 +1127,63 @@ async function speakText(rawStr, overrideRate) {
       if (json && json.ok && json.base64) {
         const uri = 'data:audio/mp3;base64,' + json.base64;
         state.audioCache.set(key, uri);
-        return playAudioUri_(uri, text, rate);
+        return playAudioUri_(uri, text, rate, rawStr, kTargets);
       }
     } catch (e) {}
   }
-  return speakNative_(text, rate);
+  return speakNative_(text, rate, rawStr, kTargets);
 }
 
-function playAudioUri_(uri, fallbackText, rate) {
+function playAudioUri_(uri, fallbackText, rate, rawStr, kTargets) {
   return new Promise(resolve => {
     stopAllAudio();
     state.globalAudio.src = uri;
-    state.globalAudio.onended = () => resolve();
-    state.globalAudio.onerror = () => speakNative_(fallbackText, rate).then(resolve);
-    state.globalAudio.play().catch(() => speakNative_(fallbackText, rate).then(resolve));
+    state.globalAudio.onplay = () => startKaraokeTimer(kTargets, rawStr || fallbackText, fallbackText, rate, state.globalAudio);
+    state.globalAudio.onended = () => { finishKaraokeVisual(); resolve(); };
+    state.globalAudio.onerror = () => speakNative_(fallbackText, rate, rawStr, kTargets).then(resolve);
+    state.globalAudio.play().catch(() => speakNative_(fallbackText, rate, rawStr, kTargets).then(resolve));
   });
 }
 
-function speakNative_(text, rate) {
+function speakNative_(text, rate, rawStr, kTargets) {
   return new Promise(resolve => {
     if (!('speechSynthesis' in window)) return resolve();
+    stopKaraokeSync();
     window.speechSynthesis.cancel();
     let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
+    let started = false;
+    const kickKaraoke = () => {
+      if (started || done) return;
+      started = true;
+      startKaraokeTimer(kTargets, rawStr || text, text, rate, null);
+    };
+    const finish = () => {
+      if (!done) {
+        done = true;
+        clearTimeout(karaokeKickTimer);
+        finishKaraokeVisual();
+        resolve();
+      }
+    };
     setTimeout(() => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
       u.rate = rate;
       if (state.jaVoice) u.voice = state.jaVoice;
+      u.onstart = kickKaraoke;
+      u.onboundary = ev => {
+        if (!started) kickKaraoke();
+        if (karaokeState && typeof ev.charIndex === 'number' && text.length > 0) {
+          const bp = Math.min(0.95, ev.charIndex / text.length);
+          karaokeState.startTs = performance.now() - bp * karaokeState.estMs;
+          paintKaraokeProgress(bp);
+        }
+      };
       u.onend = finish;
       u.onerror = finish;
       window.speechSynthesis.speak(u);
+      // 部分 Android 裝置延遲或略過 onstart，120ms 後自動保底啟動逐字高亮
+      karaokeKickTimer = setTimeout(kickKaraoke, 120);
       // 保護逾時：避免部分 Android 瀏覽器漏觸發 onend 卡住循環朗讀
       setTimeout(finish, Math.max(1800, Math.round((text.length * 420) / Math.max(0.4, rate))));
     }, 45);
@@ -1442,7 +1671,7 @@ function renderQuizCurrent() {
 
 function revealQuizOptions(targetText, pickedBtn, isOk, isTimeout) {
   document.querySelectorAll('#quizOptions .opt-btn').forEach(b => {
-    b.innerHTML = '<span>' + b.dataset.val + '</span><span class="opt-sub">' + b.dataset.romaji + '</span>';
+    b.innerHTML = '<span class="k-wrap">' + b.dataset.val + '</span><span class="opt-sub">' + b.dataset.romaji + '</span>';
     if (b.dataset.val === targetText) b.classList.add(isTimeout ? 'reveal' : 'correct');
     else if (b === pickedBtn && !isOk) b.classList.add('wrong');
   });
@@ -1505,6 +1734,8 @@ function onQuizAnswer(pickedOpt, btnEl) {
 }
 
 function nextQuiz(forceNew) {
+  stopKaraokeSync();
+  const _prevY = window.scrollY;
   if (!forceNew && state.quizIdx < state.quizHistory.length - 1) state.quizIdx++;
   else {
     const item = generateKanaItem(state.charLen);
@@ -1513,9 +1744,10 @@ function nextQuiz(forceNew) {
     state.quizIdx = state.quizHistory.length - 1;
   }
   renderQuizCurrent();
+  if (_prevY > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(_prevY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' }));
 }
 function prevQuiz() {
-  if (state.quizIdx > 0) { state.quizIdx--; renderQuizCurrent(); }
+  if (state.quizIdx > 0) { const y = window.scrollY; stopKaraokeSync(); state.quizIdx--; renderQuizCurrent(); if (y > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' })); }
   else showToast('已經是第一題');
 }
 function skipQuiz() {
@@ -1544,7 +1776,6 @@ function getActiveWpPool(forceBank) {
   const bank = forceBank || state.activeBank;
   const srcList = getBankList(bank);
   const selCats = getBankSelectedCats(bank);
-  const q = (!forceBank && state.wpSearch) ? state.wpSearch.trim().toLowerCase() : '';
   let pool = srcList.filter(w => {
     const okScript = bank === 'uma' || !state.wpScriptTypes.length || state.wpScriptTypes.includes(w.scriptType);
     const okCat = !selCats.length || selCats.includes(w.category);
@@ -1553,13 +1784,7 @@ function getActiveWpPool(forceBank) {
       (state.wpLenFilter === 'short' && len <= 4) ||
       (state.wpLenFilter === 'mid' && len >= 5 && len <= 7) ||
       (state.wpLenFilter === 'long' && len >= 8);
-    const okSearch = !q ||
-      (w.jp && w.jp.toLowerCase().includes(q)) ||
-      (w.meaning && w.meaning.toLowerCase().includes(q)) ||
-      (w.reading && w.reading.toLowerCase().includes(q)) ||
-      (w.romaji && w.romaji.toLowerCase().includes(q)) ||
-      (w.note && w.note.toLowerCase().includes(q));
-    return okScript && okCat && okLen && okSearch;
+    return okScript && okCat && okLen;
   });
   return pool.length ? pool : srcList;
 }
@@ -1784,18 +2009,19 @@ function renderWpCurrent() {
 
   if (state.wpDir === 'en2jp') {
     promptEl.className = 'big-kana';
+    delete promptEl.dataset.karaokeRaw;
     promptEl.innerHTML = formatMeaningHtml(w.meaning);
     hintEl.textContent = w.note ? '提示：' + w.note.slice(0, 28) : '請選出對應的日文片假名／漢字';
     cardCtrl.classList.add('hidden');
   } else if (state.wpDir === 'jp2en') {
     promptEl.className = 'big-kana' + (w.jp.length <= 4 ? ' short' : '');
-    promptEl.textContent = w.jp;
+    setKaraokeText(promptEl, w.jp);
     hintEl.textContent = state.showRomaji ? (w.romaji + (w.reading && w.scriptType !== '純片假名' ? '（' + w.reading + '）' : '')) : '（已隱藏讀音，可點 🔪 拆字或聽播音）';
     cardCtrl.classList.add('hidden');
   } else {
     // 字卡自讀模式（支援：手動點按 / 固定顯示 / 固定隱藏）
     promptEl.className = 'big-kana' + (w.jp.length <= 4 ? ' short' : '');
-    promptEl.textContent = state.wpCardMode === 'always' ? w.seg : w.jp;
+    setKaraokeText(promptEl, state.wpCardMode === 'always' ? w.seg : w.jp);
     hintEl.textContent = (state.showRomaji || state.wpCardMode === 'always')
       ? (w.romaji + (w.reading ? ' / ' + w.reading : ''))
       : '先自己唸出並回想意思，再按下方顯示';
@@ -1884,7 +2110,7 @@ async function toggleCardAudioLoop() {
 function revealWpCardNote() {
   const w = state.wpHistory[state.wpIdx]?.item;
   if (!w) return;
-  document.getElementById('wpPrompt').textContent = w.seg;
+  setKaraokeText(document.getElementById('wpPrompt'), w.seg);
   document.getElementById('wpHint').textContent = w.romaji + (w.reading ? '（' + w.reading + '）' : '');
   const box = document.getElementById('wpNoteBox');
   box.innerHTML = buildNoteHtml(w);
@@ -1897,7 +2123,7 @@ function revealWpOptions(target, pickedBtn, isOk, isTimeout) {
     const obj = lookupWordByJp(b.dataset.jp, state.activeBank);
     const main = state.wpDir === 'jp2en' ? obj.meaning : obj.seg;
     const sub = state.wpDir === 'jp2en' ? obj.seg : (obj.romaji + '｜' + obj.meaning);
-    b.innerHTML = '<span>' + main + '</span><span class="opt-sub">' + sub + '</span>';
+    b.innerHTML = (state.wpDir === 'en2jp' ? '<span class="k-wrap">' + main + '</span>' : '<span>' + main + '</span>') + '<span class="opt-sub">' + sub + '</span>';
     if (b.dataset.jp === target.jp) b.classList.add(isTimeout ? 'reveal' : 'correct');
     else if (b === pickedBtn && !isOk) b.classList.add('wrong');
   });
@@ -1954,6 +2180,8 @@ function onWpAnswer(picked, btnEl) {
 }
 
 function nextWp(forceNew) {
+  stopKaraokeSync();
+  const _prevY = window.scrollY;
   if (!forceNew && state.wpIdx < state.wpHistory.length - 1) state.wpIdx++;
   else {
     const pool = getActiveWpPool();
@@ -1975,9 +2203,10 @@ function nextWp(forceNew) {
     state.wpIdx = state.wpHistory.length - 1;
   }
   renderWpCurrent();
+  if (_prevY > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(_prevY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' }));
 }
 function prevWp() {
-  if (state.wpIdx > 0) { state.wpIdx--; renderWpCurrent(); }
+  if (state.wpIdx > 0) { const y = window.scrollY; stopKaraokeSync(); state.wpIdx--; renderWpCurrent(); if (y > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' })); }
   else showToast('已經是第一題');
 }
 function skipWp() {
@@ -2021,7 +2250,7 @@ function renderSpeechCurrent(autoTriggerHandsFree) {
 
   const kEl = document.getElementById('speechKana');
   kEl.className = 'big-kana' + (it.text.length <= 4 ? ' short' : '');
-  kEl.textContent = it.text;
+  setKaraokeText(kEl, it.text);
   document.getElementById('speechMeaning').textContent = it.meaning || '';
   renderUmaVisual('spVisualBox', it.kind === 'uma' ? it.rawObj : null, false);
   document.getElementById('speechHint').textContent = state.showRomaji ? (it.romaji + (it.reading && it.kind !== 'kana' ? '（' + it.reading + '）' : '')) : '（已隱藏讀音，可點 🔪 拆字）';
@@ -2126,6 +2355,8 @@ async function addWhitelistNow(item, heard) {
 }
 
 function nextSpeech(forceNew, autoHandsFree) {
+  stopKaraokeSync();
+  const _prevY = window.scrollY;
   if (!forceNew && state.spIdx < state.spHistory.length - 1) state.spIdx++;
   else {
     state.spHistory.push(generateSpeechItem());
@@ -2133,9 +2364,10 @@ function nextSpeech(forceNew, autoHandsFree) {
     state.spIdx = state.spHistory.length - 1;
   }
   renderSpeechCurrent(Boolean(autoHandsFree));
+  if (_prevY > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(_prevY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' }));
 }
 function prevSpeech() {
-  if (state.spIdx > 0) { state.spIdx--; renderSpeechCurrent(false); }
+  if (state.spIdx > 0) { const y = window.scrollY; stopKaraokeSync(); state.spIdx--; renderSpeechCurrent(false); if (y > 0) requestAnimationFrame(() => window.scrollTo({ top: Math.min(y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)), behavior: 'instant' })); }
   else showToast('已經是第一題');
 }
 function skipSpeech() {
@@ -2188,7 +2420,7 @@ function renderFixView() {
   document.getElementById('fixOptions').classList.toggle('hidden', isSp);
 
   if (isSp) {
-    document.getElementById('fixBigKana').textContent = wpObj ? wpObj.seg : t;
+    setKaraokeText(document.getElementById('fixBigKana'), wpObj ? wpObj.seg : t);
     document.getElementById('fixSpeechBox').textContent = '點麥克風唸出「' + t + '」（門檻 ' + state.simThreshold + '%）';
   } else {
     const grid = document.getElementById('fixOptions');
@@ -2492,7 +2724,7 @@ async function loadFromGasApi() {
     updateStatusBadge();
     updateHUD();
     if (state.tab === 'chart') renderChartView();
-    showToast('☁️ V3.6.1 同步完成：WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length);
+    showToast('☁️ V3.6.2 同步完成：WP ' + state.wpList.length + '｜馬娘 ' + state.umaList.length + '｜實用 ' + state.practicalList.length);
   } catch (err) {
     document.getElementById('statusBadge').textContent = '⚠️ API 失敗（使用快取）';
     showToast('同步失敗：' + err.message);
@@ -2758,13 +2990,10 @@ function bindEvents() {
     const w = state.wpHistory[state.wpIdx]?.item;
     if (!w) return;
     state.wpShowSeg = !state.wpShowSeg;
-    document.getElementById('wpPrompt').textContent = state.wpShowSeg ? w.seg : w.jp;
+    setKaraokeText(document.getElementById('wpPrompt'), state.wpShowSeg ? w.seg : w.jp);
   };
   document.getElementById('btnWpCardReveal').onclick = revealWpCardNote;
   document.getElementById('btnCardAudioLoop').onclick = toggleCardAudioLoop;
-  const searchEl = document.getElementById('inpWpSearch');
-  searchEl.oninput = () => { state.wpSearch = searchEl.value; state.wpSeqCursor = 0; nextWp(true); };
-  document.getElementById('btnWpSearchClear').onclick = () => { searchEl.value = ''; state.wpSearch = ''; state.wpSeqCursor = 0; nextWp(true); };
 
   document.getElementById('btnPriceDrill').onclick = () => {
     stopCardAudioLoop(); clearAutoTimers();
@@ -2812,7 +3041,7 @@ function bindEvents() {
     const it = state.spHistory[state.spIdx];
     if (!it) return;
     state.spShowSeg = !state.spShowSeg;
-    document.getElementById('speechKana').textContent = state.spShowSeg ? it.seg : it.text;
+    setKaraokeText(document.getElementById('speechKana'), state.spShowSeg ? it.seg : it.text);
   };
   const simSlider = document.getElementById('simSlider');
   simSlider.value = state.simThreshold;
